@@ -2,19 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "Extremal Sine Sums with Positive Frequencies"
-  description: >-
-    Fix a positive integer n. For each tuple of n strictly positive real
-    frequencies, take the supremum over the real line of the sum of the
-    corresponding sines. Repeated frequencies are allowed. A positive
-    integer tuple attains the least possible supremum. This minimum is
-    the unique real root of a nonzero rational polynomial in a rational
-    closed interval, and lies in the interior. The positive real
-    minimizers are exactly the points in the positive orthant satisfying
-    one of finitely many homogeneous integer linear systems. At every
-    positive order r, a finite search over Laurent coefficients gives
-    lower and upper bounds with ratio (2r+1)^(n/(2r)). Both bounds
-    converge to the minimum.
+  name: "Extremal Sine Sums: Effective Hyperplanes and the Singular Case"
+  description: "We prove two separate results about the maximizers of a sine sum on a torus. If the squarefree Laurent equation of the maximizing level has a smooth unit zero, an algorithm computes integer normals of finitely many proper hyperplanes. Each admissible integer direction outside their union attains the full torus maximum. If all maximizing points are singular and one admissible integer circle misses every torsion point of the level, an admissible integer circle has strictly smaller peak. We also give an algorithm for the positive excursions of arbitrary real trigonometric polynomials with algebraic Fourier coefficients. The two programs operate on finite rational data. The comparison states the geometric hypotheses and conclusions separately."
   authors: ["Jia Chiyue"]
   responsible_maintainers: ["Jia Chiyue"]
   license: "Apache-2.0"
@@ -30,12 +19,8 @@ sources:
     relationship: formalizes
     author_endorsement: participated
     id: "Jia Chiyue, Extremal Sine Sums with Positive Frequencies, English manuscript, 12 pages. TeX SHA-256 667e59969183f344a261b19234792cd5a7cf01226ea04fe86d04d73bdb08f6d0"
-    location: "Theorem 1.1, items (1)–(3), and Theorem 1.2, equation (1.6)"
-    note: >-
-      The manuscript and its Lean formalization grew out of the same
-      project. The digest identifies the author's English manuscript.
-      No public manuscript identifier was available when this record
-      was prepared. The two statements appear in full in Challenge.lean.
+    location: "Lemma 2.1 and Lemmas 4.1 and 4.2, with the supporting reductions of Sections 4 and 5"
+    note: "The digest identifies the English manuscript by Jia Chiyue. The manuscript and formalization were developed together."
   - title: "Sur les sommes de sinus"
     authors: ["J. Bourgain"]
     type: paper
@@ -65,34 +50,56 @@ sources:
 related_formalizations:
   - id: "https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81"
     relationship: builds-on
-    note: >-
-      This branch contains the proof development for two results valid
-      in every positive dimension, ported from this project's larger
-      Lean 4.24.0 development. The comparison uses the proofs in this
-      branch and has no dependency on the earlier checkout. The earlier
-      version also contains the executable exact solver, depth results
-      and separate proofs for one through four frequencies.
+    note: "This development ports proofs from the same project's Lean 4.24.0 source and adds comparison targets in Lean 4.37.1. All required project sources are included in this revision."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000123&version=1"
+    relationship: builds-on
+    note: "The original registry entry selects integer attainment, existential algebraic and linear data, and moment enclosures with convergence. This companion entry selects further results and uses shared proofs."
 
 status:
-  scope: >-
-    The two compared statements cover integer attainment, an isolated
-    algebraic minimum, all positive real equality cases as a finite
-    union of solution sets, and the finite Laurent coefficient formula
-    with its error bound and limit. The first proof uses the existence
-    of an order at which the moment classification has stabilized.
-    No effective choice of that order is asserted. Comparison excludes
-    the exact solver, running time, recursion depth, special cases,
-    independent Python computations and the manuscript's prose.
+  scope: "This companion development addresses three lemmas in the same manuscript as PALOMAR-2026-12-23-000123 v1. That record selected attainment, an algebraic value and equality description, and moment bounds. These targets instead specify the effective exceptional sets and strict improvement. The proofs, algorithms and their dependencies are included in this revision."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
   main_results:
-    - declaration: "SinSum.exact_minimum"
+    - declaration: "SinSum.algebraic_fourier_encoding"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
-    - declaration: "SinSum.moment_enclosure"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.algebraic_fourier_rows_correct"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.admissible_max_positive"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.reduced_level_exists"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.algebraic_reduced_level"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.squarefree_torus_equation"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.factor_encoding"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.smooth_hyperplanes"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.smooth_case"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.strict_improvement"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.singular_strict_improvement"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.torsion_parameter_iff"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
+    - declaration: "SinSum.torus_torsion_iff"
+      file: "Solution.lean"
+      comparator_config: "comparator-geometry.json"
 
 automation:
   methods:
@@ -113,43 +120,80 @@ automation:
     were not recorded for the entire development.
 
 fidelity:
-  divergences: >-
-    The first statement takes the existential content of the three
-    outputs in Theorem 1.1. It does not assert an algorithm or an
-    individual positive integer witness for each system. The second
-    statement selects the enclosure and convergence in Theorem 1.2.
-    The proof of the first statement also uses the library's uniform
-    stabilization of the candidate sets. The dimension is positive
-    throughout, and the enclosure applies at positive orders.
+  divergences: "The smooth program takes the squarefree factor in finite coefficient form, as in Lemma 4.1. It computes the normalizing phase, shift, power orders and exceptional rows. It requires no coordinates of a smooth point. The existence of a squarefree part with algebraic coefficients and its encoding are proved separately. The comparison does not claim an executable factorization of an arbitrary Laurent polynomial. The singular argument uses algebraic independence and elimination to obtain a finite two-dimensional slice. It proves the stated implication directly without the manuscript's dimension-by-dimension construction of subtori. The circle parameter is in turns. The equivalence of the torsion conventions is proved explicitly. The two program definitions are supplied by the solution. The first must produce nonzero rows forcing a positive value for every real direction outside the kernels. The second must produce nonzero rows forcing the maximizing level for every such real direction and the prescribed peak for every admissible integer direction outside the kernels. The existence of suitable encodings is part of the comparison."
 
 review:
   status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent human review is documented. The axiom audit of the
-    earlier Lean 4.24.0 development applies only to that revision.
-    The two proofs here can be checked directly at the selected commit
-    using its pinned toolchain and Mathlib. Novelty is unknown.
+  notes: "No independent human review is documented. Local checking uses the pinned toolchain. Novelty is unknown."
 
 alignment:
   namespace: "SinSum"
   statements:
-    - source: "Theorem 1.1, items (1)–(3)"
-      lean: "SinSum.exact_minimum"
+    - source: "Lemma 2.1, data representation"
+      lean: "SinSum.algebraic_fourier_encoding"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.integer_optimizer_exists gives integer attainment.
-        Shrinking the open interval from SinSum.M_isolated gives
-        uniqueness on the closed interval. SinSum.Moments.candidates_eventually_exact
-        supplies one finite family valid for all positive real tuples.
-    - source: "Theorem 1.2, equation (1.6)"
-      lean: "SinSum.moment_enclosure"
+      note: "Every real trigonometric polynomial with algebraic Fourier coefficients has exact rational data in a common power basis."
+    - source: "Lemma 2.1, effectiveness"
+      lean: "SinSum.algebraic_fourier_rows_correct"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.Moments.laurent_formula gives convergence.
-        SinSum.Moments.sharp_enclosure and the constant coefficient
-        identities give the two inequalities for each positive order.
+      note: "The computed rows are nonzero. Every real direction off their kernels reaches a positive value."
+    - source: "Section 4, admissibility"
+      lean: "SinSum.admissible_max_positive"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A positive integer direction forces a positive ambient maximum."
+    - source: "Section 4, reduction"
+      lean: "SinSum.reduced_level_exists"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Every positive level has a squarefree Laurent equation."
+    - source: "Section 4, algebraicity"
+      lean: "SinSum.algebraic_reduced_level"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "For every positive algebraic level the squarefree part can be chosen with algebraic coefficients."
+    - source: "Section 4, clearing monomials"
+      lean: "SinSum.squarefree_torus_equation"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "There is a squarefree ordinary polynomial defining the same level on the complex torus."
+    - source: "Lemma 4.1, data representation"
+      lean: "SinSum.factor_encoding"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Any algebraic Laurent factor can be given by integer exponents and rational coordinates in a power basis."
+    - source: "Lemma 4.1, effective construction"
+      lean: "SinSum.smooth_hyperplanes"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "On all valid codes the executable list of proper hyperplanes forces real level hits and exact equality at admissible integer directions."
+    - source: "Lemma 4.1"
+      lean: "SinSum.smooth_case"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A smooth unit point of a given squarefree part yields a finite input and the stated property of the computed output."
+    - source: "Lemma 4.2, polynomial criterion"
+      lean: "SinSum.strict_improvement"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A squarefree polynomial singular at all maximizing phases suffices for strict improvement given a circle avoiding torsion."
+    - source: "Lemma 4.2"
+      lean: "SinSum.singular_strict_improvement"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Vanishing of all logarithmic partials of the squarefree Laurent part at all maximizers and one circle avoiding torsion imply an admissible integer circle of strictly smaller peak."
+    - source: "Sections 4 and 5, integer circles"
+      lean: "SinSum.torsion_parameter_iff"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "On a nonconstant integer circle the parameter is torsion exactly when its image is torsion."
+    - source: "Sections 4 and 5, torus coordinates"
+      lean: "SinSum.torus_torsion_iff"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Finite order on the torus is equivalent to each coordinate being a root of unity."
 
-acknowledgements: "The project uses Lean 4 and Mathlib. OpenAI Codex contributed the mathematics, code and manuscript as described above."
+acknowledgements: "Lean and Mathlib provide the proof infrastructure. OpenAI Codex contributed the mathematics, Lean code, and exposition as described above."

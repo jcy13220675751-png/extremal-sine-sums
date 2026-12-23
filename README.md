@@ -1,138 +1,49 @@
-# Extremal Sine Sums with Positive Frequencies
+# Extremal Sine Sums: Effective Hyperplanes and the Singular Case
 
 **Jia Chiyue**
 
-For every integer $n\ge 1$, consider the quantities
+We prove two separate results about the maximizers of a sine sum on a torus. If the squarefree Laurent equation of the maximizing level has a smooth unit zero, an algorithm computes integer normals of finitely many proper hyperplanes. Each admissible integer direction outside their union attains the full torus maximum. If all maximizing points are singular and one admissible integer circle misses every torsion point of the level, an admissible integer circle has strictly smaller peak. We also give an algorithm for the positive excursions of arbitrary real trigonometric polynomials with algebraic Fourier coefficients. The two programs operate on finite rational data. The comparison states the geometric hypotheses and conclusions separately.
 
-$$
-A(a)=\sup_{x\in\mathbb R}\sum_{i=1}^{n}\sin(a_ix),
-\qquad M_n=\inf_{a\in(0,\infty)^n}A(a).
-$$
+[Statements](Challenge.lean) · [Proofs](Solution.lean) · [Comparison manifest](comparator-geometry.json) · [Provenance](formalization.yaml)
 
-The frequencies may repeat, and no rational dependence is assumed.
-The two results in this branch give an exact description of the minimum
-and its equality cases, together with a finite calculation that bounds
-the minimum to arbitrary precision.
+## The results
 
-[Read the statements](Challenge.lean) · [Read the proofs](Solution.lean) ·
-[Browse the proof library](SinSum/) ·
-[Full original Lean 4.24.0 development](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81)
+Each declaration in this table is in the namespace **SinSum** and has its own entry in the comparison manifest.
 
-## Exact data and all minimizers
+| Manuscript | Declaration | What the statement guarantees |
+| --- | --- | --- |
+| Lemma 2.1, data representation | `algebraic_fourier_encoding` | Every real trigonometric polynomial with algebraic Fourier coefficients has exact rational data in a common power basis. |
+| Lemma 2.1, effectiveness | `algebraic_fourier_rows_correct` | The computed rows are nonzero. Every real direction off their kernels reaches a positive value. |
+| Section 4, admissibility | `admissible_max_positive` | A positive integer direction forces a positive ambient maximum. |
+| Section 4, reduction | `reduced_level_exists` | Every positive level has a squarefree Laurent equation. |
+| Section 4, algebraicity | `algebraic_reduced_level` | For every positive algebraic level the squarefree part can be chosen with algebraic coefficients. |
+| Section 4, clearing monomials | `squarefree_torus_equation` | There is a squarefree ordinary polynomial defining the same level on the complex torus. |
+| Lemma 4.1, data representation | `factor_encoding` | Any algebraic Laurent factor can be given by integer exponents and rational coordinates in a power basis. |
+| Lemma 4.1, effective construction | `smooth_hyperplanes` | On all valid codes the executable list of proper hyperplanes forces real level hits and exact equality at admissible integer directions. |
+| Lemma 4.1 | `smooth_case` | A smooth unit point of a given squarefree part yields a finite input and the stated property of the computed output. |
+| Lemma 4.2, polynomial criterion | `strict_improvement` | A squarefree polynomial singular at all maximizing phases suffices for strict improvement given a circle avoiding torsion. |
+| Lemma 4.2 | `singular_strict_improvement` | Vanishing of all logarithmic partials of the squarefree Laurent part at all maximizers and one circle avoiding torsion imply an admissible integer circle of strictly smaller peak. |
+| Sections 4 and 5, integer circles | `torsion_parameter_iff` | On a nonconstant integer circle the parameter is torsion exactly when its image is torsion. |
+| Sections 4 and 5, torus coordinates | `torus_torsion_iff` | Finite order on the torus is equivalent to each coordinate being a root of unity. |
 
-`SinSum.exact_minimum` takes $n\ge 1$ and asserts the simultaneous
-existence of three pieces of data.
+## Algorithms and scope
 
-1. A positive integer tuple $b$ with $A(b)=M_n$. Thus the infimum over
-   real tuples is attained, even with integer frequencies.
-2. A nonzero polynomial $p\in\mathbb Q[X]$ and rational numbers
-   $\ell<M_n<u$ such that $M_n$ is the unique real root of $p$ in
-   the **closed** interval $[\ell,u]$.
-3. A finite family of homogeneous linear systems with integer
-   coefficients. For every strictly positive real tuple $a$, one has
-   $A(a)=M_n$ if and only if $a$ satisfies every row of at least one
-   system. A system with no rows imposes no restriction, which allows
-   the entire positive ray when $n=1$.
+The two program definitions are supplied by the solution. The first must produce nonzero rows forcing a positive value for every real direction outside the kernels. The second must produce nonzero rows forcing the maximizing level for every such real direction and the prescribed peak for every admissible integer direction outside the kernels. The existence of suitable encodings is part of the comparison.
 
-The [sublevel proof](SinSum/Structure.lean) gives a gap above the
-infimum and, together with reduction to integer frequencies, yields
-`SinSum.integer_optimizer_exists`. For an integer tuple, the derivative
-at a maximizing phase gives a [polynomial equation](SinSum/Algebraic.lean)
-for its cosine. This gives algebraicity of the peak. The proof narrows
-the [isolating interval](SinSum/AlgebraicData.lean) from
-`SinSum.M_isolated` so that the new endpoints also lie within the
-original open interval.
+The smooth program takes the squarefree factor in finite coefficient form, as in Lemma 4.1. It computes the normalizing phase, shift, power orders and exceptional rows. It requires no coordinates of a smooth point. The existence of a squarefree part with algebraic coefficients and its encoding are proved separately. The comparison does not claim an executable factorization of an arbitrary Laurent polynomial. The singular argument uses algebraic independence and elimination to obtain a finite two-dimensional slice. It proves the stated implication directly without the manuscript's dimension-by-dimension construction of subtori. The circle parameter is in turns. The equivalence of the torsion conventions is proved explicitly.
 
-For the equality cases, a single finite order suffices for every positive
-real tuple at fixed $n$. The order comes from
-[`SinSum.Moments.candidates_eventually_exact`](SinSum/Stabilization.lean).
-The proof uses the existence of such an order. It supplies no rule for
-recognizing the first sufficient order.
+## Reproduction
 
-## Bounds from finite moments
+Using Lean 4.37.1 and the pinned Mathlib revision, run the following commands from the root of this checkout.
 
-`SinSum.moment_enclosure` concerns **every** pair of integers $n,r\ge 1$.
-Set $H=n(2r)^{n-1}$. For each $b\in\{1,\ldots,H\}^n$, take the constant
-coefficient of the Laurent polynomial
+    lake exe cache get
+    lake build Solution
+    lake build Challenge
 
-$$
-(-1)^r\left(\sum_{j=1}^n(T^{b_j}-T^{-b_j})\right)^{2r}.
-$$
+The challenge contains placeholders for comparison. Every proof and algorithm in the solution is supplied in this checkout. Challenge and Solution are checked separately. The only permitted axioms are propositional extensionality, classical choice and soundness of quotients.
 
-Let $C_{n,r}$ be the smallest of these integers and put
-$L_{n,r}=\frac12 C_{n,r}^{1/(2r)}$. Then
+## Related work and credit
 
-$$
-L_{n,r}\le M_n\le (2r+1)^{n/(2r)}L_{n,r},
-\qquad \lim_{r\to\infty}L_{n,r}=M_n.
-$$
+The [earlier registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000123&version=1) covers the two general results specified there. The [original Lean 4.24.0 project](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81) includes the larger proof development. This branch is self-contained apart from its pinned dependencies.
 
-In Lean, a zero-based box index $j$ represents the frequency $j+1$.
-The bound only concerns positive orders. The value assigned at order
-zero has no effect on the limit. The proof uses the
-[Laurent coefficient identity](SinSum/Laurent.lean) and the
-[finite-box enclosure](SinSum/SharpMoment.lean).
-
-The same finite box supplies the systems in the first theorem. Keep
-tuples whose signed constant coefficient is at most
-$(2r+1)^n C_{n,r}$. For each retained $b$,
-[form the list](SinSum/StabilizingData.lean) of all integer rows $h$
-with $\sum_i |h_i|\le 2r$ and $h\cdot b=0$. That list gives one
-system of equations $h\cdot a=0$. The union of their solution sets
-inside the positive orthant is exact at every sufficiently large order.
-
-## Which results this branch covers
-
-This branch contains a self-contained port of the Lean proofs for the two
-statements above. The [comparison configuration](comparator.json) selects
-the existential content of items (1)–(3) of Theorem 1.1 and the bound
-and limit in equation (1.6) of Theorem 1.2 in the manuscript. The first
-statement imposes no additional requirement to supply a positive integer
-witness for each individual system.
-
-The [full original development](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81)
-also includes the exact solver, its correctness proof, the depth bound
-and the special cases for one through four terms. These additional
-results lie outside this comparison. Neither statement specifies a
-running time. The number of entries in the moment box alone is $H^n$.
-
-## Checking the proofs
-
-Use the [pinned Lean toolchain](lean-toolchain) and the
-[committed dependency revisions](lake-manifest.json). From the root of
-this checkout, with Elan and Git installed, run
-
-```sh
-lake exe cache get
-lake build Solution
-```
-
-The proof modules needed by `Solution` are here in this branch. No checkout
-of the older project or execution of a Python script is needed.
-`Challenge.lean` states each claim independently using Lean and Mathlib,
-with one deliberate `sorry` for each statement. `Solution.lean` supplies
-the corresponding proofs. The comparator allows `propext`,
-`Quot.sound` and `Classical.choice`. A check of the earlier development
-applies only to its own revision. Each new snapshot needs a fresh check.
-
-## Sources, authorship and review
-
-The English manuscript *Extremal Sine Sums with Positive Frequencies*
-and its formalization grew out of the same project. The
-[source record](formalization.yaml) identifies the manuscript by a
-digest of the TeX file and lists the relevant background. Bourgain,
-Konyagin and Hu study estimates for the classical problem with distinct
-positive integer frequencies. This project fixes the number of terms
-and allows arbitrary positive real frequencies with repetition.
-Lawrence's work on closed subgroups of tori provides context for the
-finiteness of sublevels. Novelty and priority have not been established.
-
-Jia Chiyue posed the problem and directed the project. OpenAI Codex
-developed the mathematical arguments, wrote the Lean formalization and
-separate Python verification scripts, drafted the manuscript and
-prepared this port. No independent human review is documented.
-Checking the Lean proofs does not verify the prose, references or
-independent Python computations.
-
-The code in this branch is licensed under [Apache-2.0](LICENSE).
-The cited works and software dependencies retain their own licenses.
+Jia Chiyue posed the problem and directed the work. OpenAI Codex developed mathematical arguments, wrote Lean proofs, prepared the manuscript and ported this development. No independent human review is documented. The Lean sources are distributed under [Apache-2.0](LICENSE).

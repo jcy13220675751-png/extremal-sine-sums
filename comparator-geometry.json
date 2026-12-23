@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SinSum.algebraic_fourier_encoding",
+    "SinSum.algebraic_fourier_rows_correct",
+    "SinSum.admissible_max_positive",
+    "SinSum.reduced_level_exists",
+    "SinSum.algebraic_reduced_level",
+    "SinSum.squarefree_torus_equation",
+    "SinSum.factor_encoding",
+    "SinSum.smooth_hyperplanes",
+    "SinSum.smooth_case",
+    "SinSum.strict_improvement",
+    "SinSum.singular_strict_improvement",
+    "SinSum.torsion_parameter_iff",
+    "SinSum.torus_torsion_iff"
+  ],
+  "definition_names": [
+    "SinSum.fourier_rows",
+    "SinSum.smooth_rows"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

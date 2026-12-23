@@ -1,0 +1,43 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SinSum.integer_minmax",
+    "SinSum.sublevels_and_gaps",
+    "SinSum.sublevel_transfer",
+    "SinSum.exceptional_directions",
+    "SinSum.critical_value_formula",
+    "SinSum.short_relation_signs",
+    "SinSum.moment_classification",
+    "SinSum.descent_alternative",
+    "SinSum.hyperplane_recurrence",
+    "SinSum.axisCertificate_exists",
+    "SinSum.torsion_avoidance_correct",
+    "SinSum.torsion_catalogue_correct",
+    "SinSum.matrix_peak_data_correct",
+    "SinSum.matrix_compare_correct",
+    "SinSum.line_return",
+    "SinSum.strict_descent_depth",
+    "SinSum.level_data_exists",
+    "SinSum.depth_check_correct",
+    "SinSum.depth_check_recursion",
+    "SinSum.exact_algorithm_correct",
+    "SinSum.solver_search_correct"
+  ],
+  "definition_names": [
+    "SinSum.torsion_avoidance",
+    "SinSum.torsion_catalogue",
+    "SinSum.matrix_peak_data",
+    "SinSum.matrix_compare",
+    "SinSum.depth_check",
+    "SinSum.finite_nodes",
+    "SinSum.exact_algorithm",
+    "SinSum.solver_test"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

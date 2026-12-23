@@ -1,138 +1,57 @@
-# Extremal Sine Sums with Positive Frequencies
+# Extremal Sine Sums: Exact Search, Descent and Stabilization
 
 **Jia Chiyue**
 
-For every integer $n\ge 1$, consider the quantities
+For sums of n sines with arbitrary positive real frequencies, a terminating Lean function returns a minimizing positive integer tuple, rational data isolating the minimum, and a finite list of homogeneous integer systems describing every minimizer. Each system comes with its own positive integer optimizer. The proof identifies the first successful trial in a paired search. A depth limit of n minus one edges preserves every trial, including failures. The comparison also covers rational sublevels and right gaps, a Chebyshev critical-value formula, finite compression of short relations, stabilization of the moment filter and its stopping test, exact comparison of matrix peaks, and a finite torsion catalogue and avoidance decision. These results extend the attainment and moment bounds in PALOMAR-2026-12-23-000123 v1.
 
-$$
-A(a)=\sup_{x\in\mathbb R}\sum_{i=1}^{n}\sin(a_ix),
-\qquad M_n=\inf_{a\in(0,\infty)^n}A(a).
-$$
+[Statements](Challenge.lean) · [Proofs](Solution.lean) · [Comparison manifest](comparator-general.json) · [Provenance](formalization.yaml)
 
-The frequencies may repeat, and no rational dependence is assumed.
-The two results in this branch give an exact description of the minimum
-and its equality cases, together with a finite calculation that bounds
-the minimum to arbitrary precision.
+## The results
 
-[Read the statements](Challenge.lean) · [Read the proofs](Solution.lean) ·
-[Browse the proof library](SinSum/) ·
-[Full original Lean 4.24.0 development](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81)
+Each declaration in this table is in the namespace **SinSum** and has its own entry in the comparison manifest.
 
-## Exact data and all minimizers
+| Manuscript | Declaration | What the statement guarantees |
+| --- | --- | --- |
+| Corollary 2.3 and Proposition 2.4 | `integer_minmax` | The real infimum is positive and algebraic. Some integer tuple attains it on a compact period. |
+| Proposition 2.2 | `sublevels_and_gaps` | Every real sublevel is a finite union of rational linear spaces and admits a right gap. |
+| Section 2, after Corollary 2.3 | `sublevel_transfer` | Finite unions of rational kernels covering positive integer sublevels also cover positive real sublevels. |
+| Lemma 2.1 | `exceptional_directions` | Outside finitely many rational hyperplanes, real lines visit the specified open superlevel. |
+| Proposition 2.4 | `critical_value_formula` | A finite Chebyshev critical-value set has maximum equal to the square of the peak. |
+| Lemma 3.1 | `short_relation_signs` | Simultaneous preservation of all signs in the finite box. |
+| Theorem 1.2 and Corollary 3.2 | `moment_classification` | All orders characterize the minimizers. Eventually one order suffices, the least scores are optimal and the exact upper test passes. |
+| Section 4, branching argument | `descent_alternative` | A circle missing all torsion points implies generic level attainment or a strictly better circle. |
+| Section 4, recurrence | `hyperplane_recurrence` | The node and its restricted problems together with the ambient maximum have precisely the same lower bounds. |
+| Section 5, algebraic input | `axisCertificate_exists` | Every nonzero real algebraic level has a rational isolator on the imaginary axis. |
+| Proposition 5.2 | `torsion_avoidance_correct` | The Boolean answers whether a positive direction avoids all torsion on the given level. |
+| Lemma 5.1 on the compact torus | `torsion_catalogue_correct` | The computed catalogue consists of connected torsion translates of real kernels on the level and covers every torsion point there. |
+| Sections 4 and 7, algebraic evaluation | `matrix_peak_data_correct` | The computed polynomial and interval specify the attained maximum for any integer matrix. |
+| Corollary 3.2 and Section 7 | `matrix_compare_correct` | Exact ordering of two matrix maxima includes equality. |
+| Section 4, line case | `line_return` | An admissible one-dimensional direction attains the full matrix peak. |
+| Theorem 1.1, depth assertion | `strict_descent_depth` | A strictly decreasing chain ending at a positive tuple has at most n minus one edges. |
+| Section 7, lower certificates | `level_data_exists` | Rational input data exist for every positive algebraic level. |
+| Section 7, lower test | `depth_check_correct` | Some cap succeeds exactly for lower bounds. The prescribed edge budget preserves every test result. |
+| Sections 4 and 7, dimension drop | `depth_check_recursion` | The finite checker uses hyperplane restrictions that preserve column independence. |
+| Theorem 1.1, complete output | `exact_algorithm_correct` | The uniform solver computes an optimizer, an isolating polynomial and interval, and all equality systems, each with its own integer witness. |
+| Section 7, enumeration | `solver_search_correct` | The first successful paired trial supplies the returned optimizer. Every candidate occurs, and the depth limit preserves unsuccessful trials too. |
 
-`SinSum.exact_minimum` takes $n\ge 1$ and asserts the simultaneous
-existence of three pieces of data.
+## Algorithms and scope
 
-1. A positive integer tuple $b$ with $A(b)=M_n$. Thus the infimum over
-   real tuples is attained, even with integer frequencies.
-2. A nonzero polynomial $p\in\mathbb Q[X]$ and rational numbers
-   $\ell<M_n<u$ such that $M_n$ is the unique real root of $p$ in
-   the **closed** interval $[\ell,u]$.
-3. A finite family of homogeneous linear systems with integer
-   coefficients. For every strictly positive real tuple $a$, one has
-   $A(a)=M_n$ if and only if $a$ satisfies every row of at least one
-   system. A system with no rows imposes no restriction, which allows
-   the entire positive ray when $n=1$.
+The unspecified values in the challenge are supplied by executable definitions in the solution. The torus catalogue must cover all torsion points and every piece must lie on the chosen level. The avoidance Boolean is characterized in both directions. The matrix procedures must isolate and order actual maxima. The local test and its lists of children satisfy the recursion, soundness, completeness and depth constraints. The final solver must produce all specified data for every positive dimension. Its test is linked to the first successful pair of indices. No uniqueness of the certificate encoding or order of the children is claimed.
 
-The [sublevel proof](SinSum/Structure.lean) gives a gap above the
-infimum and, together with reduction to integer frequencies, yields
-`SinSum.integer_optimizer_exists`. For an integer tuple, the derivative
-at a maximizing phase gives a [polynomial equation](SinSum/Algebraic.lean)
-for its cosine. This gives algebraicity of the peak. The proof narrows
-the [isolating interval](SinSum/AlgebraicData.lean) from
-`SinSum.M_isolated` so that the new endpoints also lie within the
-original open interval.
+The uniform solver uses the certificate search from Section 7 at every dimension. The alternative in Section 4 follows by polynomial elimination in an extra coordinate. The individual complex-geometric arguments using smooth points and singular loci are not separately formalized here. The recurrence is stated as equality of lower bounds. The compact torsion pieces are encoded by scaled affine fibers, with coordinates in turns. Computation is represented by actual Lean definitions accompanied by correctness theorems. There is no separate machine model, runtime bound or verification of the compiled binary.
 
-For the equality cases, a single finite order suffices for every positive
-real tuple at fixed $n$. The order comes from
-[`SinSum.Moments.candidates_eventually_exact`](SinSum/Stabilization.lean).
-The proof uses the existence of such an order. It supplies no rule for
-recognizing the first sufficient order.
+## Reproduction
 
-## Bounds from finite moments
+Using Lean 4.37.1 and the pinned Mathlib revision, run the following commands from the root of this checkout.
 
-`SinSum.moment_enclosure` concerns **every** pair of integers $n,r\ge 1$.
-Set $H=n(2r)^{n-1}$. For each $b\in\{1,\ldots,H\}^n$, take the constant
-coefficient of the Laurent polynomial
+    lake exe cache get
+    lake build Solution
+    lake build Challenge
 
-$$
-(-1)^r\left(\sum_{j=1}^n(T^{b_j}-T^{-b_j})\right)^{2r}.
-$$
+The challenge contains placeholders for comparison. Every proof and algorithm in the solution is supplied in this checkout. Challenge and Solution are checked separately. The only permitted axioms are propositional extensionality, classical choice and soundness of quotients.
 
-Let $C_{n,r}$ be the smallest of these integers and put
-$L_{n,r}=\frac12 C_{n,r}^{1/(2r)}$. Then
+## Related work and credit
 
-$$
-L_{n,r}\le M_n\le (2r+1)^{n/(2r)}L_{n,r},
-\qquad \lim_{r\to\infty}L_{n,r}=M_n.
-$$
+The [earlier registry entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000123&version=1) covers the two general results specified there. The [original Lean 4.24.0 project](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81) includes the larger proof development. This branch is self-contained apart from its pinned dependencies.
 
-In Lean, a zero-based box index $j$ represents the frequency $j+1$.
-The bound only concerns positive orders. The value assigned at order
-zero has no effect on the limit. The proof uses the
-[Laurent coefficient identity](SinSum/Laurent.lean) and the
-[finite-box enclosure](SinSum/SharpMoment.lean).
-
-The same finite box supplies the systems in the first theorem. Keep
-tuples whose signed constant coefficient is at most
-$(2r+1)^n C_{n,r}$. For each retained $b$,
-[form the list](SinSum/StabilizingData.lean) of all integer rows $h$
-with $\sum_i |h_i|\le 2r$ and $h\cdot b=0$. That list gives one
-system of equations $h\cdot a=0$. The union of their solution sets
-inside the positive orthant is exact at every sufficiently large order.
-
-## Which results this branch covers
-
-This branch contains a self-contained port of the Lean proofs for the two
-statements above. The [comparison configuration](comparator.json) selects
-the existential content of items (1)–(3) of Theorem 1.1 and the bound
-and limit in equation (1.6) of Theorem 1.2 in the manuscript. The first
-statement imposes no additional requirement to supply a positive integer
-witness for each individual system.
-
-The [full original development](https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81)
-also includes the exact solver, its correctness proof, the depth bound
-and the special cases for one through four terms. These additional
-results lie outside this comparison. Neither statement specifies a
-running time. The number of entries in the moment box alone is $H^n$.
-
-## Checking the proofs
-
-Use the [pinned Lean toolchain](lean-toolchain) and the
-[committed dependency revisions](lake-manifest.json). From the root of
-this checkout, with Elan and Git installed, run
-
-```sh
-lake exe cache get
-lake build Solution
-```
-
-The proof modules needed by `Solution` are here in this branch. No checkout
-of the older project or execution of a Python script is needed.
-`Challenge.lean` states each claim independently using Lean and Mathlib,
-with one deliberate `sorry` for each statement. `Solution.lean` supplies
-the corresponding proofs. The comparator allows `propext`,
-`Quot.sound` and `Classical.choice`. A check of the earlier development
-applies only to its own revision. Each new snapshot needs a fresh check.
-
-## Sources, authorship and review
-
-The English manuscript *Extremal Sine Sums with Positive Frequencies*
-and its formalization grew out of the same project. The
-[source record](formalization.yaml) identifies the manuscript by a
-digest of the TeX file and lists the relevant background. Bourgain,
-Konyagin and Hu study estimates for the classical problem with distinct
-positive integer frequencies. This project fixes the number of terms
-and allows arbitrary positive real frequencies with repetition.
-Lawrence's work on closed subgroups of tori provides context for the
-finiteness of sublevels. Novelty and priority have not been established.
-
-Jia Chiyue posed the problem and directed the project. OpenAI Codex
-developed the mathematical arguments, wrote the Lean formalization and
-separate Python verification scripts, drafted the manuscript and
-prepared this port. No independent human review is documented.
-Checking the Lean proofs does not verify the prose, references or
-independent Python computations.
-
-The code in this branch is licensed under [Apache-2.0](LICENSE).
-The cited works and software dependencies retain their own licenses.
+Jia Chiyue posed the problem and directed the work. OpenAI Codex developed mathematical arguments, wrote Lean proofs, prepared the manuscript and ported this development. No independent human review is documented. The Lean sources are distributed under [Apache-2.0](LICENSE).

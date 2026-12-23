@@ -2,19 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "Extremal Sine Sums with Positive Frequencies"
-  description: >-
-    Fix a positive integer n. For each tuple of n strictly positive real
-    frequencies, take the supremum over the real line of the sum of the
-    corresponding sines. Repeated frequencies are allowed. A positive
-    integer tuple attains the least possible supremum. This minimum is
-    the unique real root of a nonzero rational polynomial in a rational
-    closed interval, and lies in the interior. The positive real
-    minimizers are exactly the points in the positive orthant satisfying
-    one of finitely many homogeneous integer linear systems. At every
-    positive order r, a finite search over Laurent coefficients gives
-    lower and upper bounds with ratio (2r+1)^(n/(2r)). Both bounds
-    converge to the minimum.
+  name: "Extremal Sine Sums: Exact Search, Descent and Stabilization"
+  description: "For sums of n sines with arbitrary positive real frequencies, a terminating Lean function returns a minimizing positive integer tuple, rational data isolating the minimum, and a finite list of homogeneous integer systems describing every minimizer. Each system comes with its own positive integer optimizer. The proof identifies the first successful trial in a paired search. A depth limit of n minus one edges preserves every trial, including failures. The comparison also covers rational sublevels and right gaps, a Chebyshev critical-value formula, finite compression of short relations, stabilization of the moment filter and its stopping test, exact comparison of matrix peaks, and a finite torsion catalogue and avoidance decision. These results extend the attainment and moment bounds in PALOMAR-2026-12-23-000123 v1."
   authors: ["Jia Chiyue"]
   responsible_maintainers: ["Jia Chiyue"]
   license: "Apache-2.0"
@@ -30,12 +19,8 @@ sources:
     relationship: formalizes
     author_endorsement: participated
     id: "Jia Chiyue, Extremal Sine Sums with Positive Frequencies, English manuscript, 12 pages. TeX SHA-256 667e59969183f344a261b19234792cd5a7cf01226ea04fe86d04d73bdb08f6d0"
-    location: "Theorem 1.1, items (1)–(3), and Theorem 1.2, equation (1.6)"
-    note: >-
-      The manuscript and its Lean formalization grew out of the same
-      project. The digest identifies the author's English manuscript.
-      No public manuscript identifier was available when this record
-      was prepared. The two statements appear in full in Challenge.lean.
+    location: "Theorems 1.1 and 1.2, Sections 2 through 5, and the uniform search in Section 7"
+    note: "The digest identifies the English manuscript by Jia Chiyue. The manuscript and formalization were developed together."
   - title: "Sur les sommes de sinus"
     authors: ["J. Bourgain"]
     type: paper
@@ -65,34 +50,80 @@ sources:
 related_formalizations:
   - id: "https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81"
     relationship: builds-on
-    note: >-
-      This branch contains the proof development for two results valid
-      in every positive dimension, ported from this project's larger
-      Lean 4.24.0 development. The comparison uses the proofs in this
-      branch and has no dependency on the earlier checkout. The earlier
-      version also contains the executable exact solver, depth results
-      and separate proofs for one through four frequencies.
+    note: "This development ports proofs from the same project's Lean 4.24.0 source and adds comparison targets in Lean 4.37.1. All required project sources are included in this revision."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000123&version=1"
+    relationship: builds-on
+    note: "The original registry entry selects integer attainment, existential algebraic and linear data, and moment enclosures with convergence. This companion entry selects further results and uses shared proofs."
 
 status:
-  scope: >-
-    The two compared statements cover integer attainment, an isolated
-    algebraic minimum, all positive real equality cases as a finite
-    union of solution sets, and the finite Laurent coefficient formula
-    with its error bound and limit. The first proof uses the existence
-    of an order at which the moment classification has stabilized.
-    No effective choice of that order is asserted. Comparison excludes
-    the exact solver, running time, recursion depth, special cases,
-    independent Python computations and the manuscript's prose.
+  scope: "The mathematical specification of the outputs, the root search, arbitrary-level lower certification, recursion, and the named supporting results are explicit targets. The proof library and executable definitions are included. The earlier record separately covers the moment enclosure and limit. Small-dimensional specializations are outside this comparison."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
   main_results:
-    - declaration: "SinSum.exact_minimum"
+    - declaration: "SinSum.integer_minmax"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
-    - declaration: "SinSum.moment_enclosure"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.sublevels_and_gaps"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.sublevel_transfer"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.exceptional_directions"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.critical_value_formula"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.short_relation_signs"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.moment_classification"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.descent_alternative"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.hyperplane_recurrence"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.axisCertificate_exists"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.torsion_avoidance_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.torsion_catalogue_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.matrix_peak_data_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.matrix_compare_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.line_return"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.strict_descent_depth"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.level_data_exists"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.depth_check_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.depth_check_recursion"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.exact_algorithm_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
+    - declaration: "SinSum.solver_search_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-general.json"
 
 automation:
   methods:
@@ -113,43 +144,120 @@ automation:
     were not recorded for the entire development.
 
 fidelity:
-  divergences: >-
-    The first statement takes the existential content of the three
-    outputs in Theorem 1.1. It does not assert an algorithm or an
-    individual positive integer witness for each system. The second
-    statement selects the enclosure and convergence in Theorem 1.2.
-    The proof of the first statement also uses the library's uniform
-    stabilization of the candidate sets. The dimension is positive
-    throughout, and the enclosure applies at positive orders.
+  divergences: "The uniform solver uses the certificate search from Section 7 at every dimension. The alternative in Section 4 follows by polynomial elimination in an extra coordinate. The individual complex-geometric arguments using smooth points and singular loci are not separately formalized here. The recurrence is stated as equality of lower bounds. The compact torsion pieces are encoded by scaled affine fibers, with coordinates in turns. Computation is represented by actual Lean definitions accompanied by correctness theorems. There is no separate machine model, runtime bound or verification of the compiled binary. The unspecified values in the challenge are supplied by executable definitions in the solution. The torus catalogue must cover all torsion points and every piece must lie on the chosen level. The avoidance Boolean is characterized in both directions. The matrix procedures must isolate and order actual maxima. The local test and its lists of children satisfy the recursion, soundness, completeness and depth constraints. The final solver must produce all specified data for every positive dimension. Its test is linked to the first successful pair of indices. No uniqueness of the certificate encoding or order of the children is claimed."
 
 review:
   status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent human review is documented. The axiom audit of the
-    earlier Lean 4.24.0 development applies only to that revision.
-    The two proofs here can be checked directly at the selected commit
-    using its pinned toolchain and Mathlib. Novelty is unknown.
+  notes: "No independent human review is documented. Local checking uses the pinned toolchain. Novelty is unknown."
 
 alignment:
   namespace: "SinSum"
   statements:
-    - source: "Theorem 1.1, items (1)–(3)"
-      lean: "SinSum.exact_minimum"
+    - source: "Corollary 2.3 and Proposition 2.4"
+      lean: "SinSum.integer_minmax"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.integer_optimizer_exists gives integer attainment.
-        Shrinking the open interval from SinSum.M_isolated gives
-        uniqueness on the closed interval. SinSum.Moments.candidates_eventually_exact
-        supplies one finite family valid for all positive real tuples.
-    - source: "Theorem 1.2, equation (1.6)"
-      lean: "SinSum.moment_enclosure"
+      note: "The real infimum is positive and algebraic. Some integer tuple attains it on a compact period."
+    - source: "Proposition 2.2"
+      lean: "SinSum.sublevels_and_gaps"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.Moments.laurent_formula gives convergence.
-        SinSum.Moments.sharp_enclosure and the constant coefficient
-        identities give the two inequalities for each positive order.
+      note: "Every real sublevel is a finite union of rational linear spaces and admits a right gap."
+    - source: "Section 2, after Corollary 2.3"
+      lean: "SinSum.sublevel_transfer"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Finite unions of rational kernels covering positive integer sublevels also cover positive real sublevels."
+    - source: "Lemma 2.1"
+      lean: "SinSum.exceptional_directions"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Outside finitely many rational hyperplanes, real lines visit the specified open superlevel."
+    - source: "Proposition 2.4"
+      lean: "SinSum.critical_value_formula"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A finite Chebyshev critical-value set has maximum equal to the square of the peak."
+    - source: "Lemma 3.1"
+      lean: "SinSum.short_relation_signs"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Simultaneous preservation of all signs in the finite box."
+    - source: "Theorem 1.2 and Corollary 3.2"
+      lean: "SinSum.moment_classification"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "All orders characterize the minimizers. Eventually one order suffices, the least scores are optimal and the exact upper test passes."
+    - source: "Section 4, branching argument"
+      lean: "SinSum.descent_alternative"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A circle missing all torsion points implies generic level attainment or a strictly better circle."
+    - source: "Section 4, recurrence"
+      lean: "SinSum.hyperplane_recurrence"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The node and its restricted problems together with the ambient maximum have precisely the same lower bounds."
+    - source: "Section 5, algebraic input"
+      lean: "SinSum.axisCertificate_exists"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Every nonzero real algebraic level has a rational isolator on the imaginary axis."
+    - source: "Proposition 5.2"
+      lean: "SinSum.torsion_avoidance_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The Boolean answers whether a positive direction avoids all torsion on the given level."
+    - source: "Lemma 5.1 on the compact torus"
+      lean: "SinSum.torsion_catalogue_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The computed catalogue consists of connected torsion translates of real kernels on the level and covers every torsion point there."
+    - source: "Sections 4 and 7, algebraic evaluation"
+      lean: "SinSum.matrix_peak_data_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The computed polynomial and interval specify the attained maximum for any integer matrix."
+    - source: "Corollary 3.2 and Section 7"
+      lean: "SinSum.matrix_compare_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Exact ordering of two matrix maxima includes equality."
+    - source: "Section 4, line case"
+      lean: "SinSum.line_return"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "An admissible one-dimensional direction attains the full matrix peak."
+    - source: "Theorem 1.1, depth assertion"
+      lean: "SinSum.strict_descent_depth"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "A strictly decreasing chain ending at a positive tuple has at most n minus one edges."
+    - source: "Section 7, lower certificates"
+      lean: "SinSum.level_data_exists"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Rational input data exist for every positive algebraic level."
+    - source: "Section 7, lower test"
+      lean: "SinSum.depth_check_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Some cap succeeds exactly for lower bounds. The prescribed edge budget preserves every test result."
+    - source: "Sections 4 and 7, dimension drop"
+      lean: "SinSum.depth_check_recursion"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The finite checker uses hyperplane restrictions that preserve column independence."
+    - source: "Theorem 1.1, complete output"
+      lean: "SinSum.exact_algorithm_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The uniform solver computes an optimizer, an isolating polynomial and interval, and all equality systems, each with its own integer witness."
+    - source: "Section 7, enumeration"
+      lean: "SinSum.solver_search_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The first successful paired trial supplies the returned optimizer. Every candidate occurs, and the depth limit preserves unsuccessful trials too."
 
-acknowledgements: "The project uses Lean 4 and Mathlib. OpenAI Codex contributed the mathematics, code and manuscript as described above."
+acknowledgements: "Lean and Mathlib provide the proof infrastructure. OpenAI Codex contributed the mathematics, Lean code, and exposition as described above."

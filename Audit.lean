@@ -1,0 +1,82 @@
+import SinSum
+
+#print axioms SinSum.general_solution
+#print axioms SinSum.original_integer_minmax
+#print axioms SinSum.real_eq_integer
+#print axioms SinSum.M_isolated
+#print axioms SinSum.minimizing_spaces_with_witnesses
+#print axioms SinSum.finite_rational_sublevels
+#print axioms SinSum.Moments.laurent_formula
+#print axioms SinSum.Moments.sharp_enclosure
+#print axioms SinSum.Moments.haar_enclosure
+#print axioms SinSum.Moments.rationalApprox_spec
+#print axioms SinSum.Moments.canonical_stabilizes
+#print axioms SinSum.Moments.candidates_eventually_exact
+#print axioms SinSum.Moments.optimizer_iff_all_orders
+#print axioms SinSum.Moments.winner_eventually_optimal
+#print axioms SinSum.Moments.M_rootFormula_of_rayStop
+#print axioms SinSum.Moments.rayStop_eventually
+#print axioms SinSum.M_one
+#print axioms SinSum.M_two
+#print axioms SinSum.peak_eq_M_two_iff
+#print axioms SinSum.M_three_exact
+#print axioms SinSum.M_three_decimal
+#print axioms SinSum.peak_eq_M_three_iff
+#print axioms SinSum.M_four_exact
+#print axioms SinSum.M_four_decimal
+#print axioms SinSum.peak_eq_M_four_iff
+
+#print axioms SinSum.Mann.ratio_order_bound
+#print axioms SinSum.Mann.torus_zero_iff
+#print axioms SinSum.Mann.circle_torsion_level_iff_hits
+#print axioms SinSum.Fiber.levelTargets_iff
+#print axioms SinSum.LocalDigits.familyCheck_correct
+#print axioms SinSum.Elimination.finite_chart_sine_slice
+#print axioms SinSum.Chart.single_sign_eliminant
+#print axioms SinSum.Elimination.strict_improvement_of_finite_slice
+#print axioms SinSum.Torsion.finite_two_torus_strict_improvement
+#print axioms SinSum.Descent.digit_leaf
+#print axioms SinSum.Descent.open_cuts
+#print axioms SinSum.Descent.signed_cuts
+#print axioms SinSum.Descent.exact_of_tree
+#print axioms SinSum.Descent.tree_iff_lower
+#print axioms SinSum.Descent.optimizer_iff_tree
+#print axioms SinSum.Descent.exact_tree_exists
+#print axioms SinSum.Elimination.reference_branch
+#print axioms SinSum.Mann.all_circles_hit_iff
+#print axioms SinSum.Mann.torsionAvoidanceCheck_all
+#print axioms SinSum.Moments.upperTest_eventually
+#print axioms SinSum.Symbolic.waveExpression_spec
+#print axioms SinSum.finite_answer_exists
+#print axioms SinSum.finite_answer_sound
+#print axioms SinSum.classifiedOrder_correct
+#print axioms SinSum.Descent.exact_number_field_tree_exists
+#print axioms SinSum.Descent.optimizer_iff_number_field_tree
+#print axioms SinSum.Descent.power_tree_iff_lower
+#print axioms SinSum.RawLower.lowerCheck_iff
+#print axioms SinSum.TuplePolynomial.peakPolynomial_spec
+#print axioms SinSum.TorusGrid.windows_maximum
+#print axioms SinSum.TorusGrid.compareMaxima_spec
+#print axioms SinSum.FiniteOptimizer.solve_correct
+#print axioms SinSum.Stationary.circle_maximum_annihilated
+#print axioms SinSum.IdentityGrid.Term.zeroCheck_iff
+#print axioms SinSum.Eliminant.annihilator_spec
+#print axioms SinSum.SymbolicSolution.solve_correct
+#print axioms SinSum.SymbolicSolution.answerTwo_correct
+#print axioms SinSum.SymbolicSolution.answerThree_correct
+#print axioms SinSum.SymbolicSolution.answerFour_correct
+#print axioms SinSum.ManuscriptDepth.cut_range
+#print axioms SinSum.ManuscriptDepth.CutPath.root_finrank
+#print axioms SinSum.ManuscriptDepth.root_depth_le
+#print axioms SinSum.ManuscriptDepth.strict_subspace_depth_le
+#print axioms SinSum.ManuscriptDepth.admissible_line_return
+#print axioms SinSum.Descent.Depth.Tree.depth_le
+#print axioms SinSum.Descent.Depth.depth_bounded_iff_lower
+#print axioms SinSum.Descent.Depth.exact_certificate_at_depth
+#print axioms SinSum.RawLower.checkWithDepth_eq_bounded
+#print axioms SinSum.RawLower.lowerCheckDepth_eq
+#print axioms SinSum.RawLower.lowerCheckDepth_iff
+
+-- Small executable example. The proofs above do not depend on these evaluations.
+#eval List.ofFn (SinSum.boxFreq (SinSum.Moments.winner 2 2))
+#eval SinSum.Moments.minimumScore 2 2

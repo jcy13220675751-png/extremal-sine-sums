@@ -4,15 +4,34 @@ public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Pairing
 public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 @[expose] public section
+
+open scoped BigOperators
+
+/-- Polynomial coefficients are in ascending order. -/
+noncomputable def SinSum.rationalPoly (cs : List ℚ) : Polynomial ℚ :=
+  cs.foldr (fun a p => Polynomial.C a + Polynomial.X * p) 0
+
+/-- Exact level data for the real root and its imaginary multiple. -/
+def SinSum.levelData {m : ℕ} (g : Fin (m + 1) → ℚ) (l u : ℚ)
+    (p : List ℚ) (s t : ℚ) (c : ℝ) : Prop :=
+  let f (x : ℝ) := x ^ (m + 1) + ∑ i, (g i : ℝ) * x ^ i.val
+  let q (x : ℚ) := x ^ (m + 1) + ∑ i, g i * x ^ i.val
+  let ev (x : ℝ) := Polynomial.aeval (2 * Complex.I * (x : ℂ)) (SinSum.rationalPoly p)
+  0 < c ∧ ((minpoly ℚ c).natDegree = m + 1 ∧ f c = 0 ∧ l ≤ u ∧ q l * q u ≤ 0 ∧
+    ∀ y : ℝ, (l : ℝ) ≤ y → y ≤ (u : ℝ) → f y = 0 → y = c) ∧
+    ev c = 0 ∧ s < t ∧ ev s ≠ 0 ∧ ev t ≠ 0 ∧
+    ∀ y : ℝ, ev y = 0 → ((s : ℝ) < y ∧ y < (t : ℝ) ↔ y = c)
 
 /-!
 # Extremal sine sums. The exact algorithm, descent and stabilization
@@ -23,6 +42,8 @@ recursion is distinct from the geometric recurrence for an infimum.
 -/
 
 open scoped BigOperators Polynomial Matrix
+open Filter
+open scoped Topology
 
 
 /-! ## Integer attainment, rational spaces and critical values -/
@@ -148,6 +169,101 @@ theorem SinSum.hyperplane_recurrence {n d : ℕ} (hd : 0 < d)
         c ≤ u ∧ ∀ h ∈ E, ∀ v, adm v → (∑ j, h j * v j) = 0 → c ≤ A v := by sorry
 
 
+/-! ## Time averages and their exact finite minima -/
+
+theorem SinSum.finite_fourier_mean {m : ℕ} (c : Fin m → ℂ) (u : Fin m → ℝ) :
+    Tendsto (fun T : ℝ =>
+      (∫ t in (0:ℝ)..T, ∑ j, c j * Complex.exp (Complex.I * (u j:ℂ) * t)) / (T:ℂ))
+      atTop (𝓝 (∑ j, if u j = 0 then c j else 0)) := by sorry
+
+theorem SinSum.real_moment_norms (n r : ℕ) (hn : 0 < n) (hr : 0 < r) :
+    let S (a : Fin n → ℝ) (t : ℝ) := ∑ i, Real.sin (a i * t)
+    let P (a : Fin n → ℝ) := sSup (Set.range (S a))
+    let avg (a : Fin n → ℝ) (T : ℝ) := (∫ t in (0:ℝ)..T, S a t ^ (2*r)) / T
+    let μ (a : Fin n → ℝ) := atTop.limUnder (avg a)
+    let N (a : Fin n → ℝ) := μ a ^ (((2*r:ℕ):ℝ)⁻¹)
+    let ρ := ((2*r+1:ℕ):ℝ)^((n:ℝ)/((2*r:ℕ):ℝ))
+    let H := n * (2*r)^(n-1)
+    let B := Fin n → Fin (H-1+1)
+    let f (b : B) (i : Fin n) := (b i).val + 1
+    let W (b : Fin n → ℕ) :=
+      let p : LaurentPolynomial ℤ := ∑ i,
+        (LaurentPolynomial.T (b i:ℤ) - LaurentPolynomial.T (-(b i:ℤ)))
+      (-1:ℤ)^r * (p ^ (2*r)).coeff 0
+    let C := Finset.univ.inf' Finset.univ_nonempty (fun b : B => W (f b))
+    let U := {a : Fin n → ℝ | ∀ i, 0 < a i}
+    (∀ a ∈ U, Tendsto (avg a) atTop (𝓝 (μ a)) ∧
+      μ a ≤ P a ^ (2*r) ∧ P a ^ (2*r) ≤ ((2*r+1:ℕ):ℝ)^n * μ a ∧
+      N a ≤ P a ∧ P a ≤ ρ * N a ∧
+      ∃ b : B, (∀ i, 0 < f b i ∧ f b i ≤ H) ∧
+        (∀ h : Fin n → ℤ, (∑ i, |h i|) ≤ ((2*r:ℕ):ℤ) →
+          ((∑ i, (h i:ℝ) * a i) = 0 ↔ (∑ i, h i * (f b i:ℤ)) = 0)) ∧
+        Tendsto (avg a) atTop (𝓝 ((1/4:ℝ)^r * (W (f b):ℝ))) ∧
+        μ a = μ (fun i => (f b i:ℝ)) ∧ μ a = (1/4:ℝ)^r * (W (f b):ℝ) ∧
+        N a = N (fun i => (f b i:ℝ)) ∧ N a = (1/2:ℝ) * (W (f b):ℝ)^(((2*r:ℕ):ℝ)⁻¹)) ∧
+    (∀ b : Fin n → ℕ, Tendsto (avg (fun i => (b i:ℝ))) atTop
+        (𝓝 ((1/4:ℝ)^r * (W b:ℝ))) ∧
+      N (fun i => (b i:ℝ)) = (1/2:ℝ) * (W b:ℝ)^(((2*r:ℕ):ℝ)⁻¹)) ∧
+    IsLeast (μ '' U) ((1/4:ℝ)^r * (C:ℝ)) ∧
+    IsLeast (N '' U) ((1/2:ℝ) * (C:ℝ)^(((2*r:ℕ):ℝ)⁻¹)) := by sorry
+
+
+/-! ## The actual cut path and first successful order -/
+
+/-- Starting at the identity, each pivot step eliminates one coordinate and clears denominators. -/
+def SinSum.matrixCutPath (n : ℕ) : (k e : ℕ) → Matrix (Fin n) (Fin e) ℤ → Prop
+  | 0, e, C => e = n ∧ ∀ i j, C i j = if i.val = j.val then 1 else 0
+  | k + 1, e, C =>
+      ∃ B : Matrix (Fin n) (Fin (e + 1)) ℤ, SinSum.matrixCutPath n k (e + 1) B ∧
+        ∃ (h : Fin (e + 1) → ℤ) (p : Fin (e + 1)), h p ≠ 0 ∧
+          C = B * (show Matrix (Fin (e + 1)) (Fin e) ℤ from
+            fun i j => if i = p then -h (p.succAbove j)
+                       else if i = p.succAbove j then h p else 0)
+
+theorem SinSum.matrix_cut_path {n e k : ℕ} (hn : 0 < n)
+    (C : Matrix (Fin n) (Fin e) ℤ) (path : SinSum.matrixCutPath n k e C) :
+    e + k = n ∧
+    Function.Injective (fun v : Fin e → ℝ => fun i => ∑ j, (C i j : ℝ) * v j) ∧
+    Module.finrank ℝ (LinearMap.range (C.map ((↑) : ℤ → ℝ)).mulVecLin) = e ∧
+    ((∃ v : Fin e → ℝ, ∀ i, 0 < ∑ j, (C i j : ℝ) * v j) → 0 < e ∧ k ≤ n - 1) := by sorry
+
+/-- Check every retained system using exact matrix-peak comparison. -/
+def SinSum.classification_pass (n : ℕ) (hn : 0 < n) (r : ℕ) : Bool := by sorry
+
+/-- Search the positive orders for the first successful upper test. -/
+def SinSum.classification_order (n : ℕ) (hn : 0 < n) : ℕ := by sorry
+
+theorem SinSum.classification_order_correct (n : ℕ) (hn : 0 < n) :
+    let P (a : Fin n → ℝ) := sSup (Set.range fun x : ℝ => ∑ i, Real.sin (a i * x))
+    let m := sInf (P '' {a : Fin n → ℝ | ∀ i, 0 < a i})
+    let H (r : ℕ) := n * (2 * r) ^ (n - 1)
+    let B (r : ℕ) := Fin n → Fin (H r - 1 + 1)
+    let f (r : ℕ) (b : B r) (i : Fin n) : ℕ := (b i).val + 1
+    let W (r : ℕ) (b : B r) :=
+      let k (i : Fin n) : ℤ := f r b i
+      let p : LaurentPolynomial ℤ := ∑ i, (LaurentPolynomial.T (k i) - LaurentPolynomial.T (-k i))
+      (-1 : ℤ) ^ r * (p ^ (2 * r)).coeff 0
+    let C (r : ℕ) := Finset.univ.inf' Finset.univ_nonempty (W r)
+    let keep (r : ℕ) (b : B r) := W r b ≤ ((2 * r + 1 : ℕ) : ℤ)^n * C r
+    let V (r : ℕ) (b : B r) (a : Fin n → ℝ) :=
+      ∀ h : Fin n → ℤ, (∑ i, (h i).natAbs) ≤ 2 * r →
+        (∑ i, h i * (f r b i : ℤ)) = 0 → (∑ i, (h i : ℝ) * a i) = 0
+    let U (r : ℕ) (a : Fin n → ℝ) := ∃ b : B r, keep r b ∧ V r b a
+    let image (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) (v : Fin d → ℝ) (i : Fin n) :=
+      ∑ j, (K i j : ℝ) * v j
+    let spans (r : ℕ) (b : B r) (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) :=
+      ∀ a, (∃ v, image d K v = a) ↔ V r b a
+    let upper (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) :=
+      ∀ θ : Fin d → ℝ, (∑ i, Real.sin (image d K θ i)) ≤ m
+    let pass (r : ℕ) := ∀ b : B r, keep r b →
+      ∀ d (K : Matrix (Fin n) (Fin d) ℤ), spans r b d K → upper d K
+    let k := SinSum.classification_order n hn
+    (∀ r : ℕ, SinSum.classification_pass n hn r = true ↔ pass r) ∧
+    IsLeast {r : ℕ | 0 < r ∧ pass r} k ∧
+    (∀ r : ℕ, IsLeast {j : ℕ | 0 < j ∧ pass j} r → k = r) ∧
+    ∀ a : Fin n → ℝ, (∀ i, 0 < a i) → (P a = m ↔ U k a) := by sorry
+
+
 /-! ## A level encoded by a polynomial at twice the imaginary multiple of its value -/
 
 /-- Rational coefficients in order of increasing powers. -/
@@ -206,9 +322,6 @@ theorem SinSum.torsion_catalogue_correct {n d : ℕ} (B : Matrix (Fin n) (Fin d)
 
 /-! ## Algorithms on rational data and the uniform solver -/
 
-/-- The coefficients are listed in increasing degree. -/
-noncomputable def SinSum.rationalPoly (cs : List ℚ) : Polynomial ℚ :=
-  cs.foldr (fun a p => Polynomial.C a + Polynomial.X * p) 0
 
 /-- The maximum over real phases, measured in turns. -/
 noncomputable def SinSum.matrixPeak {n d : ℕ} (B : Matrix (Fin n) (Fin d) ℤ) : ℝ :=
@@ -247,17 +360,6 @@ theorem SinSum.strict_descent_depth {n k : ℕ} (hn : 0 < n)
     (V : ℕ → Submodule ℝ (Fin n → ℝ)) (step : ∀ j < k, V (j + 1) < V j)
     (hadm : ∃ a ∈ V k, ∀ i, 0 < a i) : k ≤ n - 1 := by sorry
 
-/-- A monic defining polynomial with a rational real isolator, and a rational
-polynomial with an isolator for the corresponding imaginary-axis root. -/
-def SinSum.levelData {m : ℕ} (g : Fin (m + 1) → ℚ) (l u : ℚ)
-    (p : List ℚ) (s t : ℚ) (c : ℝ) : Prop :=
-  let f (x : ℝ) := x ^ (m + 1) + ∑ i, (g i : ℝ) * x ^ i.val
-  let q (x : ℚ) := x ^ (m + 1) + ∑ i, g i * x ^ i.val
-  let ev (x : ℝ) := Polynomial.aeval (2 * Complex.I * (x : ℂ)) (SinSum.rationalPoly p)
-  0 < c ∧ ((minpoly ℚ c).natDegree = m + 1 ∧ f c = 0 ∧ l ≤ u ∧ q l * q u ≤ 0 ∧
-    ∀ y : ℝ, (l : ℝ) ≤ y → y ≤ (u : ℝ) → f y = 0 → y = c) ∧
-    ev c = 0 ∧ s < t ∧ ev s ≠ 0 ∧ ev t ≠ 0 ∧
-    ∀ y : ℝ, ev y = 0 → ((s : ℝ) < y ∧ y < (t : ℝ) ↔ y = c)
 
 theorem SinSum.level_data_exists (c : ℝ) (hc : 0 < c) (ha : IsAlgebraic ℚ c) :
     ∃ (m : ℕ) (g : Fin (m + 1) → ℚ) (l u : ℚ) (p : List ℚ) (s t : ℚ),

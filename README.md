@@ -21,6 +21,10 @@ Each declaration in this table is in the namespace **SinSum** and has its own en
 | Theorem 1.2 and Corollary 3.2 | `moment_classification` | All orders characterize the minimizers. Eventually one order suffices, the least scores are optimal and the exact upper test passes. |
 | Section 4, branching argument | `descent_alternative` | A circle missing all torsion points implies generic level attainment or a strictly better circle. |
 | Section 4, recurrence | `hyperplane_recurrence` | The node and its restricted problems together with the ambient maximum have precisely the same lower bounds. |
+| Section 3, Fourier averaging | `finite_fourier_mean` | The limit of time averages of a finite exponential sum extracts the zero frequencies. |
+| Theorem 1.2 and Section 3 | `real_moment_norms` | For arbitrary positive real tuples, the actual even moments and their norm bounds have the stated finite minimum formulas. |
+| Section 4, recursion from the identity | `matrix_cut_path` | An actual path of k pivots has e+k=n, independent columns, image dimension e and at most n minus one edges if admissible. |
+| Corollary 3.2 and Section 7 | `classification_order_correct` | The actual executable classification order is the least positive index passing all retained-space tests. |
 | Section 5, algebraic input | `axisCertificate_exists` | Every nonzero real algebraic level has a rational isolator on the imaginary axis. |
 | Proposition 5.2 | `torsion_avoidance_correct` | The Boolean answers whether a positive direction avoids all torsion on the given level. |
 | Lemma 5.1 on the compact torus | `torsion_catalogue_correct` | The computed catalogue consists of connected torsion translates of real kernels on the level and covers every torsion point there. |
@@ -36,7 +40,7 @@ Each declaration in this table is in the namespace **SinSum** and has its own en
 
 ## Algorithms and scope
 
-The unspecified values in the challenge are supplied by executable definitions in the solution. The torus catalogue must cover all torsion points and every piece must lie on the chosen level. The avoidance Boolean is characterized in both directions. The matrix procedures must isolate and order actual maxima. The local test and its lists of children satisfy the recursion, soundness, completeness and depth constraints. The final solver must produce all specified data for every positive dimension. Its test is linked to the first successful pair of indices. No uniqueness of the certificate encoding or order of the children is claimed.
+The unspecified values in the challenge are supplied by executable definitions in the solution. The torus catalogue must cover all torsion points and every piece must lie on the chosen level. The avoidance Boolean is characterized in both directions. The matrix procedures must isolate and order actual maxima. The local test and its lists of children satisfy the recursion, soundness, completeness and depth constraints. The classification test must be equivalent to the mathematical pass condition, and its order must be least. The final solver must produce all specified data for every positive dimension. Its test is linked to the first successful pair of indices. No uniqueness of the certificate encoding or order of the children is claimed.
 
 The uniform solver uses the certificate search from Section 7 at every dimension. The alternative in Section 4 follows by polynomial elimination in an extra coordinate. The individual complex-geometric arguments using smooth points and singular loci are not separately formalized here. The recurrence is stated as equality of lower bounds. The compact torsion pieces are encoded by scaled affine fibers, with coordinates in turns. Computation is represented by actual Lean definitions accompanied by correctness theorems. There is no separate machine model, runtime bound or verification of the compiled binary.
 

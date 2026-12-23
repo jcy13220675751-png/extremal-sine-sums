@@ -13,8 +13,26 @@ public import SinSum.OptimizerClassification
 public import SinSum.FindEliminant
 public import SinSum.ManuscriptDepth
 public import SinSum.RootCertificates
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 @[expose] public section
+
+open scoped BigOperators
+
+/-- Polynomial coefficients are in ascending order. -/
+noncomputable def SinSum.rationalPoly (cs : List ℚ) : Polynomial ℚ :=
+  cs.foldr (fun a p => Polynomial.C a + Polynomial.X * p) 0
+
+/-- Exact level data for the real root and its imaginary multiple. -/
+def SinSum.levelData {m : ℕ} (g : Fin (m + 1) → ℚ) (l u : ℚ)
+    (p : List ℚ) (s t : ℚ) (c : ℝ) : Prop :=
+  let f (x : ℝ) := x ^ (m + 1) + ∑ i, (g i : ℝ) * x ^ i.val
+  let q (x : ℚ) := x ^ (m + 1) + ∑ i, g i * x ^ i.val
+  let ev (x : ℝ) := Polynomial.aeval (2 * Complex.I * (x : ℂ)) (SinSum.rationalPoly p)
+  0 < c ∧ ((minpoly ℚ c).natDegree = m + 1 ∧ f c = 0 ∧ l ≤ u ∧ q l * q u ≤ 0 ∧
+    ∀ y : ℝ, (l : ℝ) ≤ y → y ≤ (u : ℝ) → f y = 0 → y = c) ∧
+    ev c = 0 ∧ s < t ∧ ev s ≠ 0 ∧ ev t ≠ 0 ∧
+    ∀ y : ℝ, ev y = 0 → ((s : ℝ) < y ∧ y < (t : ℝ) ↔ y = c)
 
 section
 
@@ -671,9 +689,6 @@ section
 open scoped BigOperators
 open SinSum SinSum.Moments
 
-/-- The coefficients are listed in increasing degree. -/
-noncomputable def SinSum.rationalPoly (cs : List ℚ) : Polynomial ℚ :=
-  cs.foldr (fun a p => Polynomial.C a + Polynomial.X * p) 0
 
 theorem SinSum.rationalPoly_eq (cs : List ℚ) :
     SinSum.rationalPoly cs = Mann.coefficientPolynomial cs := by
@@ -757,17 +772,6 @@ theorem SinSum.strict_descent_depth {n k : ℕ} (hn : 0 < n)
     (hadm : ∃ a ∈ V k, ∀ i, 0 < a i) : k ≤ n - 1 := by
   exact ManuscriptDepth.strict_subspace_depth_le hn V step hadm
 
-/-- A monic defining polynomial with a rational real isolator, and a rational
-polynomial with an isolator for the corresponding imaginary-axis root. -/
-def SinSum.levelData {m : ℕ} (g : Fin (m + 1) → ℚ) (l u : ℚ)
-    (p : List ℚ) (s t : ℚ) (c : ℝ) : Prop :=
-  let f (x : ℝ) := x ^ (m + 1) + ∑ i, (g i : ℝ) * x ^ i.val
-  let q (x : ℚ) := x ^ (m + 1) + ∑ i, g i * x ^ i.val
-  let ev (x : ℝ) := Polynomial.aeval (2 * Complex.I * (x : ℂ)) (SinSum.rationalPoly p)
-  0 < c ∧ ((minpoly ℚ c).natDegree = m + 1 ∧ f c = 0 ∧ l ≤ u ∧ q l * q u ≤ 0 ∧
-    ∀ y : ℝ, (l : ℝ) ≤ y → y ≤ (u : ℝ) → f y = 0 → y = c) ∧
-    ev c = 0 ∧ s < t ∧ ev s ≠ 0 ∧ ev t ≠ 0 ∧
-    ∀ y : ℝ, ev y = 0 → ((s : ℝ) < y ∧ y < (t : ℝ) ↔ y = c)
 
 theorem SinSum.levelData_iff {m : ℕ} {g : Fin (m + 1) → ℚ} {l u : ℚ}
     {p : List ℚ} {s t : ℚ} {c : ℝ} :
@@ -1059,5 +1063,539 @@ theorem SinSum.solver_search_correct (n : ℕ) (hn : 0 < n) :
     refine ⟨Nat.find ex, Nat.find_spec ex, ?_, rfl⟩
     intro j hj
     exact Bool.eq_false_iff.mpr (Nat.find_min ex hj)
+
+end
+
+section
+
+open scoped BigOperators Matrix
+open SinSum SinSum.Moments
+
+/-- A path of k hyperplane restrictions from the n by n identity to an
+n by e integer matrix. Each step eliminates a pivot p with nonzero coefficient.
+The free coordinates are multiplied by the pivot coefficient to clear denominators. -/
+def SinSum.matrixCutPath (n : ℕ) : (k e : ℕ) → Matrix (Fin n) (Fin e) ℤ → Prop
+  | 0, e, C => e = n ∧ ∀ i j, C i j = if i.val = j.val then 1 else 0
+  | k + 1, e, C =>
+      ∃ B : Matrix (Fin n) (Fin (e + 1)) ℤ, SinSum.matrixCutPath n k (e + 1) B ∧
+        ∃ (h : Fin (e + 1) → ℤ) (p : Fin (e + 1)), h p ≠ 0 ∧
+          C = B * (show Matrix (Fin (e + 1)) (Fin e) ℤ from
+            fun i j => if i = p then -h (p.succAbove j)
+                       else if i = p.succAbove j then h p else 0)
+
+private theorem matrixCutPath_iff {n e k : ℕ} (C : IMat n e) :
+    SinSum.matrixCutPath n k e C ↔ ManuscriptDepth.CutPath (1 : IMat n n) C k := by
+  constructor
+  · induction k generalizing e with
+    | zero =>
+      rw [SinSum.matrixCutPath]
+      rintro ⟨rfl,h⟩
+      have he : C = 1 := by
+        ext i j
+        simpa only [Matrix.one_apply, Fin.ext_iff] using h i j
+      subst C
+      exact .root
+    | succ k ih =>
+      rw [SinSum.matrixCutPath]
+      rintro ⟨B,hB,h,p,hp,rfl⟩
+      exact (ih B hB).step ⟨h,p,hp⟩
+  · intro path
+    induction path with
+    | root =>
+      rw [SinSum.matrixCutPath]
+      exact ⟨rfl,fun i j => by simp only [Matrix.one_apply, Fin.ext_iff]⟩
+    | step _ a ih =>
+      rw [SinSum.matrixCutPath]
+      exact ⟨_,ih,a.row,a.pivot,a.nz,rfl⟩
+
+/-- Each edge removes exactly one real dimension. An endpoint containing a
+strictly positive tuple still has positive dimension. -/
+theorem SinSum.matrix_cut_path {n e k : ℕ} (hn : 0 < n)
+    (C : Matrix (Fin n) (Fin e) ℤ) (path : SinSum.matrixCutPath n k e C) :
+    e + k = n ∧
+    Function.Injective (fun v : Fin e → ℝ => fun i => ∑ j, (C i j : ℝ) * v j) ∧
+    Module.finrank ℝ (LinearMap.range (C.map ((↑) : ℤ → ℝ)).mulVecLin) = e ∧
+    ((∃ v : Fin e → ℝ, ∀ i, 0 < ∑ j, (C i j : ℝ) * v j) → 0 < e ∧ k ≤ n - 1) := by
+  have p := (matrixCutPath_iff C).mp path
+  have hi : Function.Injective (realize (1 : IMat n n)) := by
+    intro a b h
+    simpa only [realize_one] using h
+  exact ⟨p.dimension_count,p.keeps_injectivity hi,p.root_finrank,
+    fun h => ⟨ManuscriptDepth.dimension_pos hn C h,(ManuscriptDepth.root_depth_le hn p h).2⟩⟩
+
+/-- Boolean upper test applied to every retained matrix, using the computed
+integer optimum and the exact annihilator procedure. -/
+def SinSum.classification_pass (n : ℕ) (hn : 0 < n) (r : ℕ) : Bool :=
+  let a := FiniteOptimizer.solve n hn
+  coverStop
+    (SymbolicSolution.upperCheck Eliminant.annihilator Eliminant.annihilator_spec a.frequencies) r
+
+/-- The positive order actually selected by the uniform classification algorithm. -/
+def SinSum.classification_order (n : ℕ) (hn : 0 < n) : ℕ :=
+  let a := FiniteOptimizer.solve n hn
+  classificationOrder hn
+    (SymbolicSolution.upperCheck Eliminant.annihilator Eliminant.annihilator_spec a.frequencies)
+    (SymbolicSolution.upperCheck_correct Eliminant.annihilator Eliminant.annihilator_spec
+      a.frequencies (FiniteOptimizer.solve_correct n hn).2.1)
+
+/-- The computed order is the first positive order at which every retained
+space passes the upper test, and the union at that order is exact on the positive
+orthant. A box index j represents the frequency j+1. -/
+theorem SinSum.classification_order_correct (n : ℕ) (hn : 0 < n) :
+    let P (a : Fin n → ℝ) := sSup (Set.range fun x : ℝ => ∑ i, Real.sin (a i * x))
+    let m := sInf (P '' {a : Fin n → ℝ | ∀ i, 0 < a i})
+    let H (r : ℕ) := n * (2 * r) ^ (n - 1)
+    let B (r : ℕ) := Fin n → Fin (H r - 1 + 1)
+    let f (r : ℕ) (b : B r) (i : Fin n) : ℕ := (b i).val + 1
+    let W (r : ℕ) (b : B r) :=
+      let k (i : Fin n) : ℤ := f r b i
+      let p : LaurentPolynomial ℤ := ∑ i, (LaurentPolynomial.T (k i) - LaurentPolynomial.T (-k i))
+      (-1 : ℤ) ^ r * (p ^ (2 * r)).coeff 0
+    let C (r : ℕ) := Finset.univ.inf' Finset.univ_nonempty (W r)
+    let keep (r : ℕ) (b : B r) := W r b ≤ ((2 * r + 1 : ℕ) : ℤ)^n * C r
+    let V (r : ℕ) (b : B r) (a : Fin n → ℝ) :=
+      ∀ h : Fin n → ℤ, (∑ i, (h i).natAbs) ≤ 2 * r →
+        (∑ i, h i * (f r b i : ℤ)) = 0 → (∑ i, (h i : ℝ) * a i) = 0
+    let U (r : ℕ) (a : Fin n → ℝ) := ∃ b : B r, keep r b ∧ V r b a
+    let image (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) (v : Fin d → ℝ) (i : Fin n) :=
+      ∑ j, (K i j : ℝ) * v j
+    let spans (r : ℕ) (b : B r) (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) :=
+      ∀ a, (∃ v, image d K v = a) ↔ V r b a
+    let upper (d : ℕ) (K : Matrix (Fin n) (Fin d) ℤ) :=
+      ∀ θ : Fin d → ℝ, (∑ i, Real.sin (image d K θ i)) ≤ m
+    let pass (r : ℕ) := ∀ b : B r, keep r b →
+      ∀ d (K : Matrix (Fin n) (Fin d) ℤ), spans r b d K → upper d K
+    let k := SinSum.classification_order n hn
+    (∀ r : ℕ, SinSum.classification_pass n hn r = true ↔ pass r) ∧
+    IsLeast {r : ℕ | 0 < r ∧ pass r} k ∧
+    (∀ r : ℕ, IsLeast {j : ℕ | 0 < j ∧ pass j} r → k = r) ∧
+    ∀ a : Fin n → ℝ, (∀ i, 0 < a i) → (P a = m ↔ U k a) := by
+  intro P m H B f W C keep V U image spans upper pass k
+  classical
+  have hW (r) (b : B r) : W r b = score (boxFreq b) r := by
+    change (-1 : ℤ) ^ r * (sineLaurent (boxFreq b) ^ (2*r)).coeff 0 = _
+    rw [laurent_coefficient]
+    rfl
+  have hC (r) : C r = minimumScore n r := leastConstantTerm_eq n r
+  have hkeep (r) (b : B r) :
+      keep r b ↔ score (boxFreq b) r ≤ ((2*r+1:ℕ):ℤ)^n * minimumScore n r := by
+    change W r b ≤ _ * C r ↔ _
+    rw [hW, hC]
+  have hV (r) (b : B r) (a) :
+      V r b a ↔ ∀ h ∈ equations r (boxFreq b), rowAt h a = 0 := by
+    simp only [mem_equations, and_imp]
+    rfl
+  have hU (r) (a) : U r a ↔ accepted (spaceCandidates n r) a := by
+    simp only [accepted, spaceCandidates, List.mem_map, List.mem_filter, decide_eq_true_eq]
+    constructor
+    · rintro ⟨b,hb,ha⟩
+      exact ⟨_, ⟨b, ⟨mem_tuples _, (hkeep r b).mp hb⟩, rfl⟩, (hV r b a).mp ha⟩
+    · rintro ⟨_, ⟨b, ⟨_,hb⟩, rfl⟩, ha⟩
+      exact ⟨b, (hkeep r b).mpr hb, (hV r b a).mpr ha⟩
+  have span_exists (r) (b : B r) : ∃ K, spans r b n K := by
+    refine ⟨Fiber.kernelMatrix (Fiber.rowsMatrix (equations r (boxFreq b))), fun a => ?_⟩
+    exact (Fiber.rows_kernel _ a).trans (hV _ _ _).symm
+  have space_test (r) (b : B r) (d) (K) (hK : spans r b d K) :
+      upper d K ↔ ∀ a, V r b a → P a ≤ m := by
+    constructor
+    · intro h a ha
+      obtain ⟨v,rfl⟩ := (hK a).mpr ha
+      apply peak_le_iff.mpr
+      intro x
+      have he : image d K (fun j => v j * x) = fun i => image d K v i * x := by
+        funext i
+        simp only [image, Finset.sum_mul, mul_assoc]
+      have h' := h (fun j => v j * x)
+      rw [he] at h'
+      exact h'
+    · intro h v
+      have hp : peak (image d K v) ≤ m := h _ ((hK _).mp ⟨v,rfl⟩)
+      simpa only [wave,mul_one] using (peak_le_iff.mp hp 1)
+  have hpass (r) : pass r ↔ upperTest (n := n) r (M n) := by
+    rw [upperTest_iff]
+    constructor
+    · intro h a ha
+      obtain ⟨b,hb,hVb⟩ := (hU _ _).mpr ha
+      obtain ⟨K,hK⟩ := span_exists r b
+      exact (space_test _ _ _ _ hK).mp (h _ hb _ _ hK) a hVb
+    · intro h b hb d K hK
+      exact (space_test _ _ _ _ hK).mpr fun a ha => h _ ((hU _ _).mp ⟨b,hb,ha⟩)
+  have complete (r) (hr : 0 < r) (hp : pass r) (a : Fin n → ℝ) (ha : ∀ i, 0 < a i) :
+      P a = m ↔ U r a :=
+    (full_classification_at hr ((hpass _).mp hp) ha).trans (hU r a).symm
+  let a := FiniteOptimizer.solve n hn
+  let test := SymbolicSolution.upperCheck Eliminant.annihilator Eliminant.annihilator_spec a.frequencies
+  have correct := SymbolicSolution.upperCheck_correct Eliminant.annihilator Eliminant.annihilator_spec
+    a.frequencies (FiniteOptimizer.solve_correct n hn).2.1
+  have ex := coverStop_exists hn test correct
+  have iff_pass (r : ℕ) : coverStop test r = true ↔ pass r :=
+    (coverStop_spec test correct).trans (hpass r).symm
+  have first : IsLeast {r : ℕ | 0 < r ∧ pass r} k := by
+    refine ⟨⟨Nat.zero_lt_succ (Nat.find ex), (iff_pass _).mp (Nat.find_spec ex)⟩, ?_⟩
+    rintro (_ | r) ⟨hr,hp⟩
+    · exact (lt_irrefl 0 hr).elim
+    · exact Nat.succ_le_succ (Nat.find_min' ex ((iff_pass _).mpr hp))
+  exact ⟨iff_pass, first, fun _ hr => first.unique hr, complete k first.1.1 first.1.2⟩
+
+end
+
+section
+
+open scoped BigOperators Topology
+open Filter SinSum SinSum.Moments
+
+noncomputable section
+
+namespace SinSum.Mean
+
+private def e (u t : ℝ) : ℂ := Complex.exp (Complex.I * (u:ℂ) * t)
+
+private def av (f : ℝ → ℂ) (T : ℝ) := (∫ t in (0:ℝ)..T, f t) / T
+
+private theorem char_limit (u : ℝ) :
+    Tendsto (av (e u)) atTop (𝓝 (if u = 0 then 1 else 0)) := by
+  by_cases hu : u = 0
+  · subst u
+    rw [ite_eq_left rfl]
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with T hT
+    simp [av, e, Complex.real_smul, hT.ne']
+  rw [ite_eq_right hu, tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero' (Eventually.of_forall (fun _ => norm_nonneg _)) ?_
+    ((tendsto_const_nhds (x := (2:ℝ) / ‖Complex.I * u‖)).div_atTop tendsto_id)
+  filter_upwards [eventually_gt_atTop (0:ℝ)] with T hT
+  have hc : Complex.I * (u:ℂ) ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hu)
+  unfold av e
+  rw [integral_exp_mul_complex hc, norm_div, norm_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hT]
+  apply div_le_div_of_nonneg_right _ hT.le
+  apply div_le_div_of_nonneg_right _ (norm_nonneg _)
+  exact (norm_sub_le _ _).trans (by simp [Complex.norm_exp]; norm_num)
+
+private theorem sum_limit {n : ℕ} (c : Fin n → ℂ) (u : Fin n → ℝ) :
+    Tendsto (av fun t => ∑ j, c j * e (u j) t) atTop
+      (𝓝 (∑ j, if u j = 0 then c j else 0)) := by
+  have h (j : Fin n) : Tendsto (fun T => c j * av (e (u j)) T) atTop
+      (𝓝 (if u j = 0 then c j else 0)) := by
+    simpa [mul_ite] using (char_limit (u j)).const_mul (c j)
+  apply (tendsto_finsetSum Finset.univ (fun j _ => h j)).congr
+  intro T
+  have hcont (j : Fin n) : Continuous (fun t => c j * e (u j) t) := by unfold e; fun_prop
+  unfold av
+  rw [intervalIntegral.integral_finsetSum (fun j _ => (hcont j).intervalIntegrable _ _),
+    Finset.sum_div]
+  simp only [intervalIntegral.integral_const_mul, mul_div_assoc]
+
+private def twist {n : ℕ} (a : Fin n → ℝ) (k : ℕ) (u t : ℝ) : ℂ :=
+  (wave a t : ℂ)^k * e u t
+
+private theorem twist_step {n : ℕ} (a : Fin n → ℝ) (k : ℕ) (u : ℝ) :
+    twist a (k+1) u = fun t => ∑ i, (Complex.I/2) *
+      (twist a k (u - a i) t - twist a k (u + a i) t) := by
+  funext t
+  change (wave a t : ℂ)^(k+1) * e u t = _
+  have he : (wave a t : ℂ) = ∑ i, (Complex.I/2) * (e (-a i) t - e (a i) t) := by
+    unfold wave
+    rw [Complex.ofReal_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Complex.ofReal_sin, Complex.sin, Complex.ofReal_mul]
+    unfold e
+    rw [Complex.ofReal_neg, show -(↑(a i) * (t:ℂ)) * Complex.I =
+      Complex.I * -↑(a i) * (t:ℂ) by ring, show ↑(a i) * (t:ℂ) * Complex.I =
+      Complex.I * ↑(a i) * (t:ℂ) by ring]
+    ring
+  rw [pow_succ,he,Finset.mul_sum,Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← he]
+  simp only [twist, e, sub_eq_add_neg, Complex.ofReal_add, Complex.ofReal_neg,
+    mul_add, add_mul, Complex.exp_add]
+  ring
+
+private theorem av_step {n : ℕ} (a : Fin n → ℝ) (k : ℕ) (u T : ℝ) :
+    av (twist a (k+1) u) T = ∑ i, (Complex.I/2) *
+      (av (twist a k (u - a i)) T - av (twist a k (u + a i)) T) := by
+  have hc (v) : Continuous (twist a k v) := by unfold twist e wave; fun_prop
+  have hi (i : Fin n) : Continuous (fun t => (Complex.I/2) *
+      (twist a k (u - a i) t - twist a k (u + a i) t)) :=
+    continuous_const.mul ((hc _).sub (hc _))
+  unfold av
+  rw [twist_step, intervalIntegral.integral_finsetSum (fun i _ => (hi i).intervalIntegrable _ _),
+    Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub
+    ((hc _).intervalIntegrable _ _) ((hc _).intervalIntegrable _ _), mul_div_assoc, sub_div]
+
+private theorem step_dot {n : ℕ} (a : Fin n → ℝ) (h : Fin n → ℤ) (i : Fin n) (c : ℤ) :
+    rowAt (stepForm h i c) a = rowAt h a + c * a i := by
+  simp [rowAt, stepForm, add_mul, Finset.sum_add_distrib, ite_mul]
+
+private theorem step_int {n : ℕ} (b : Fin n → ℕ) (h : Fin n → ℤ) (i : Fin n) (c : ℤ) :
+    relationDot (stepForm h i c) b = relationDot h b + c * b i := by
+  simp [relationDot, stepForm, add_mul, Finset.sum_add_distrib, ite_mul]
+
+private theorem step_len {n : ℕ} (h : Fin n → ℤ) (i : Fin n) (c : ℤ) :
+    ∑ j, |stepForm h i c j| ≤ (∑ j, |h j|) + |c| := by
+  calc
+    _ ≤ ∑ j, (|h j| + |if j=i then c else 0|) := Finset.sum_le_sum (fun j _ => abs_add_le ..)
+    _ = _ := by rw [Finset.sum_add_distrib]; simp [apply_ite]
+
+private def agree {n : ℕ} (r : ℕ) (a : Fin n → ℝ) (b : Fin n → ℕ) : Prop :=
+  ∀ h : Fin n → ℤ, (∑ i, |h i|) ≤ ((2*r:ℕ):ℤ) →
+    (rowAt h a = 0 ↔ relationDot h b = 0)
+
+private theorem twist_limit {n r : ℕ} {a : Fin n → ℝ} {b : Fin n → ℕ} (hab : agree r a b)
+    (k : ℕ) (h : Fin n → ℤ) (hk : (∑ i, |h i|) + (k:ℤ) ≤ ((2*r:ℕ):ℤ)) :
+    Tendsto (av (twist a k (rowAt h a))) atTop
+      (𝓝 ((Complex.I/2)^k * (signedWalk b k (relationDot h b) : ℂ))) := by
+  induction k generalizing h with
+  | zero =>
+    rw [show twist a 0 (rowAt h a) = e (rowAt h a) by funext t; simp [twist]]
+    simpa [signedWalk, hab h (by simpa using hk), apply_ite] using char_limit (rowAt h a)
+  | succ k ih =>
+    have hi (i : Fin n) : Tendsto (fun T => (Complex.I/2) *
+        (av (twist a k (rowAt h a - a i)) T - av (twist a k (rowAt h a + a i)) T)) atTop
+        (𝓝 ((Complex.I/2)^(k+1) *
+          ((signedWalk b k (relationDot h b - b i) : ℂ) -
+          (signedWalk b k (relationDot h b + b i) : ℂ)))) := by
+      have hm := ih (stepForm h i (-1)) (by have := step_len h i (-1); norm_num at this; omega)
+      have hp := ih (stepForm h i 1) (by have := step_len h i 1; norm_num at this; omega)
+      simp only [step_dot, step_int, Int.cast_neg, Int.cast_one, neg_one_mul, one_mul,
+        ← sub_eq_add_neg] at hm hp
+      rw [pow_succ', mul_assoc, mul_sub ((Complex.I/2)^k)]
+      exact (hm.sub hp).const_mul _
+    simp only [signedWalk, Int.cast_sum, Int.cast_sub, Finset.mul_sum]
+    apply (tendsto_finsetSum Finset.univ (fun i _ => hi i)).congr
+    intro T
+    exact (av_step _ _ _ _).symm
+
+private def avg {n : ℕ} (r : ℕ) (a : Fin n → ℝ) (T : ℝ) :=
+  (∫ t in (0:ℝ)..T, (wave a t)^(2*r)) / T
+
+private def mean {n : ℕ} (r : ℕ) (a : Fin n → ℝ) := atTop.limUnder (avg r a)
+
+private def normR {n : ℕ} (r : ℕ) (a : Fin n → ℝ) := mean r a ^ (((2*r:ℕ):ℝ)⁻¹)
+
+private theorem mean_limit {n r : ℕ} {a : Fin n → ℝ} {b : Fin n → ℕ} (hab : agree r a b) :
+    Tendsto (avg r a) atTop (𝓝 (evenMoment b r)) := by
+  have h := twist_limit hab (2*r) (fun _ => 0) (by simp)
+  simp only [rowAt, Int.cast_zero, zero_mul, Finset.sum_const_zero, relationDot] at h
+  have he : (Complex.I / 2) ^ (2*r) * (signedWalk b (2*r) 0 : ℂ) = (evenMoment b r : ℂ) := by
+    rw [evenMoment_eq_signedWalk, pow_mul, div_pow, Complex.I_sq]
+    push_cast
+    norm_num
+  rw [he] at h
+  have hav : av (twist a (2*r) 0) = fun T => (avg r a T : ℂ) := by
+    funext T
+    unfold av avg
+    rw [Complex.ofReal_div, ← intervalIntegral.integral_ofReal]
+    simp [twist, e]
+  rw [hav] at h
+  simpa only [Function.comp_def, Complex.ofReal_re] using (Complex.continuous_re.tendsto _).comp h
+
+private theorem mean_eq {n r : ℕ} {a : Fin n → ℝ} {b : Fin n → ℕ} (hab : agree r a b) :
+    mean r a = evenMoment b r := (mean_limit hab).limUnder_eq
+
+private theorem norm_eq {n r : ℕ} {a : Fin n → ℝ} {b : Fin n → ℕ} (hab : agree r a b) :
+    normR r a = momentNorm b r := by rw [normR, mean_eq hab, momentNorm]
+
+private theorem self_agree {n : ℕ} (r : ℕ) (b : Fin n → ℕ) :
+    agree r (ofNat b) b := by
+  intro h _
+  rw [rowAt_ofNat, Int.cast_eq_zero]
+
+private theorem agree_mono {n r R : ℕ} {a : Fin n → ℝ} {b : Fin n → ℕ}
+    (h : agree R a b) (hr : r ≤ R) : agree r a b :=
+  fun k hk => h k (by omega)
+
+private theorem choose_integer {n : ℕ} {a : Fin n → ℝ} (ha : Positive a) (R : ℕ) :
+    ∃ b : Fin n → ℕ, (∀ i, 0 < b i) ∧ agree R a b := by
+  let H := equations R (fun _ : Fin n => 0)
+  let E := H.filter (fun h => decide (rowAt h a = 0))
+  let W : Flat n := ⟨n, Fiber.kernelMatrix (Fiber.rowsMatrix E)⟩
+  have hw : a ∈ W.space := (Fiber.rows_kernel E a).mpr
+    (fun _ h => of_decide_eq_true (List.mem_filter.mp h).2)
+  obtain ⟨b,hb,hW,havoid⟩ := approximate_in_flat W ha hw H
+  refine ⟨b,hb,?_⟩
+  intro h hh
+  have hmem : h ∈ H := by
+    apply (mem_equations _ _).mpr
+    refine ⟨?_,by simp [relationDot]⟩
+    have h' : ((∑ i, (h i).natAbs : ℕ) : ℤ) ≤ ((2*R:ℕ):ℤ) := by
+      simpa only [Nat.cast_sum, Int.natCast_natAbs] using hh
+    exact_mod_cast h'
+  refine ⟨?_, havoid h hmem⟩
+  intro hz
+  have hi := (Fiber.rows_kernel E _).mp hW h (List.mem_filter.mpr ⟨hmem,decide_eq_true hz⟩)
+  rwa [rowAt_ofNat, Int.cast_eq_zero] at hi
+
+private theorem choose_box {n r : ℕ} {a : Fin n → ℝ} (ha : Positive a) (hr : 0 < r) :
+    ∃ u : MomentBox n r, agree r a (boxFreq u) := by
+  obtain ⟨b,hb,h⟩ := choose_integer ha r
+  obtain ⟨u,_,hu⟩ := sharp_box_with_relations hr b hb
+  exact ⟨u,fun k hk => (h k hk).trans (hu k hk).symm⟩
+
+/- For a fixed threshold, finitely many short equations determine
+membership in its closed sublevel set, on all real frequencies. -/
+private theorem transfer (n : ℕ) (c : ℝ) :
+    ∃ R : ℕ, ∀ (a : Fin n → ℝ) (b : Fin n → ℕ), agree R a b →
+      (peak a ≤ c ↔ peak (ofNat b) ≤ c) := by
+  obtain ⟨F,_,_,hs⟩ := finite_rational_sublevels n c
+  obtain ⟨R,hR⟩ := Flat.exists_uniform_equations F
+  refine ⟨R,fun a b hab => ?_⟩
+  rw [(hs a).2, (hs (ofNat b)).2]
+  apply exists_congr
+  intro W
+  apply and_congr_right
+  intro hW
+  obtain ⟨S,hS,he⟩ := hR W hW
+  rw [he,he]
+  apply forall_congr'
+  intro h
+  apply forall_congr'
+  intro hh
+  change rowAt h a = 0 ↔ rowAt h (ofNat b) = 0
+  rw [rowAt_ofNat, Int.cast_eq_zero]
+  apply hab
+  have hl : ((∑ i, (h i).natAbs : ℕ) : ℤ) ≤ (R : ℤ) := by exact_mod_cast hS h hh
+  rw [Nat.cast_sum] at hl
+  simp only [Int.natCast_natAbs] at hl
+  omega
+
+private theorem bounds {n r : ℕ} {a : Fin n → ℝ} (ha : Positive a) (hr : 0 < r) :
+    mean r a ≤ peak a ^ (2*r) ∧ peak a ^ (2*r) ≤ ((2*r+1:ℕ):ℝ)^n * mean r a ∧
+    normR r a ≤ peak a ∧ peak a ≤ factor n r * normR r a := by
+  obtain ⟨R,hR⟩ := transfer n (peak a)
+  obtain ⟨S,hS⟩ := transfer n (factor n r * normR r a)
+  obtain ⟨b,_,hb⟩ := choose_integer ha (R+S+r)
+  have h := agree_mono hb (show r ≤ R+S+r by omega)
+  have hlo := (hR a b (agree_mono hb (by omega))).mp le_rfl
+  have hup : peak a ≤ factor n r * normR r a := by
+    apply (hS a b (agree_mono hb (by omega))).mpr
+    rw [norm_eq h]
+    exact (momentNorm_bounds _ hr).2
+  refine ⟨?_,?_,?_,hup⟩
+  · rw [mean_eq h]
+    exact (evenMoment_bounds _ _).1.trans <| pow_le_pow_left₀ (peak_nonneg _) hlo _
+  · have hm : 0 ≤ mean r a := by
+      rw [mean_eq h]
+      exact MeasureTheory.integral_nonneg (fun _ => by positivity)
+    apply (pow_le_pow_left₀ (peak_nonneg _) hup (2*r)).trans
+    rw [mul_pow, normR, Real.rpow_inv_natCast_pow hm (by omega), factor,
+      ← Real.rpow_mul_natCast (by positivity), div_mul_cancel₀ _ (by positivity), Real.rpow_natCast]
+  · rw [norm_eq h]
+    exact (momentNorm_bounds _ hr).1.trans hlo
+
+private theorem scaled {r n : ℕ} (hr : 0 < r) (b : Fin n → ℕ) :
+    momentNorm b r = (1/2:ℝ) * (score b r : ℝ) ^ (((2*r:ℕ):ℝ)⁻¹) := by
+  rw [momentNorm, moment_eq_score, Real.mul_rpow (by positivity) (by exact_mod_cast score_nonneg _ _)]
+  congr 1
+  have h : ((1 / 4 : ℝ)^r) = (1 / 2 : ℝ)^(2*r) := by rw [pow_mul]; norm_num
+  rw [h,Real.pow_rpow_inv_natCast (by norm_num) (by omega)]
+
+private theorem least {n r : ℕ} (hr : 0 < r) :
+    IsLeast (mean r '' {a : Fin n → ℝ | Positive a}) ((1/4:ℝ)^r * (minimumScore n r : ℝ)) ∧
+    IsLeast (normR r '' {a : Fin n → ℝ | Positive a}) (L n r) := by
+  let b := boxFreq (winner n r)
+  have hb : Positive (ofNat b) := by intro i; dsimp [b, ofNat, boxFreq]; positivity
+  constructor
+  · refine ⟨⟨ofNat b,hb,?_⟩,?_⟩
+    · rw [mean_eq (self_agree r b), moment_eq_score]; rfl
+    · rintro _ ⟨a,ha,rfl⟩
+      obtain ⟨u,hu⟩ := choose_box ha hr
+      rw [mean_eq hu, moment_eq_score]
+      exact mul_le_mul_of_nonneg_left (by exact_mod_cast winner_le u) (by positivity)
+  · refine ⟨⟨ofNat b,hb,?_⟩,?_⟩
+    · rw [norm_eq (self_agree r b)]
+      exact winner_moment _ _
+    · rintro _ ⟨a,ha,rfl⟩
+      obtain ⟨u,hu⟩ := choose_box ha hr
+      rw [norm_eq hu]
+      exact Finset.inf'_le _ (Finset.mem_univ u)
+
+end SinSum.Mean
+
+open SinSum.Mean
+
+/-- Continuous time averaging extracts exactly the zero frequency. Repetitions
+are allowed, and there is no commensurability hypothesis on the frequencies. -/
+theorem SinSum.finite_fourier_mean {m : ℕ} (c : Fin m → ℂ) (u : Fin m → ℝ) :
+    Tendsto (fun T : ℝ =>
+      (∫ t in (0:ℝ)..T, ∑ j, c j * Complex.exp (Complex.I * (u j:ℂ) * t)) / (T:ℂ))
+      atTop (𝓝 (∑ j, if u j = 0 then c j else 0)) := by
+  exact sum_limit c u
+
+/-- The real-frequency even moment exists as an ordinary time average.
+The box preserves its value and all short zero relations. The minimum of
+each of the mean and its root is attained, with the indicated Laurent
+coefficient formulas. Box coordinates are represented by shifting up by one. -/
+theorem SinSum.real_moment_norms (n r : ℕ) (hn : 0 < n) (hr : 0 < r) :
+    let S (a : Fin n → ℝ) (t : ℝ) := ∑ i, Real.sin (a i * t)
+    let P (a : Fin n → ℝ) := sSup (Set.range (S a))
+    let avg (a : Fin n → ℝ) (T : ℝ) := (∫ t in (0:ℝ)..T, S a t ^ (2*r)) / T
+    let μ (a : Fin n → ℝ) := atTop.limUnder (avg a)
+    let N (a : Fin n → ℝ) := μ a ^ (((2*r:ℕ):ℝ)⁻¹)
+    let ρ := ((2*r+1:ℕ):ℝ)^((n:ℝ)/((2*r:ℕ):ℝ))
+    let H := n * (2*r)^(n-1)
+    let B := Fin n → Fin (H-1+1)
+    let f (b : B) (i : Fin n) := (b i).val + 1
+    let W (b : Fin n → ℕ) :=
+      let p : LaurentPolynomial ℤ := ∑ i,
+        (LaurentPolynomial.T (b i:ℤ) - LaurentPolynomial.T (-(b i:ℤ)))
+      (-1:ℤ)^r * (p ^ (2*r)).coeff 0
+    let C := Finset.univ.inf' Finset.univ_nonempty (fun b : B => W (f b))
+    let U := {a : Fin n → ℝ | ∀ i, 0 < a i}
+    (∀ a ∈ U, Tendsto (avg a) atTop (𝓝 (μ a)) ∧
+      μ a ≤ P a ^ (2*r) ∧ P a ^ (2*r) ≤ ((2*r+1:ℕ):ℝ)^n * μ a ∧
+      N a ≤ P a ∧ P a ≤ ρ * N a ∧
+      ∃ b : B, (∀ i, 0 < f b i ∧ f b i ≤ H) ∧
+        (∀ h : Fin n → ℤ, (∑ i, |h i|) ≤ ((2*r:ℕ):ℤ) →
+          ((∑ i, (h i:ℝ) * a i) = 0 ↔ (∑ i, h i * (f b i:ℤ)) = 0)) ∧
+        Tendsto (avg a) atTop (𝓝 ((1/4:ℝ)^r * (W (f b):ℝ))) ∧
+        μ a = μ (fun i => (f b i:ℝ)) ∧ μ a = (1/4:ℝ)^r * (W (f b):ℝ) ∧
+        N a = N (fun i => (f b i:ℝ)) ∧ N a = (1/2:ℝ) * (W (f b):ℝ)^(((2*r:ℕ):ℝ)⁻¹)) ∧
+    (∀ b : Fin n → ℕ, Tendsto (avg (fun i => (b i:ℝ))) atTop
+        (𝓝 ((1/4:ℝ)^r * (W b:ℝ))) ∧
+      N (fun i => (b i:ℝ)) = (1/2:ℝ) * (W b:ℝ)^(((2*r:ℕ):ℝ)⁻¹)) ∧
+    IsLeast (μ '' U) ((1/4:ℝ)^r * (C:ℝ)) ∧
+    IsLeast (N '' U) ((1/2:ℝ) * (C:ℝ)^(((2*r:ℕ):ℝ)⁻¹)) := by
+  intro S P avg μ N ρ H B f W C U
+  have hW (b : Fin n → ℕ) : W b = score b r := by
+    change (-1:ℤ)^r * (sineLaurent b ^ (2*r)).coeff 0 = _
+    rw [laurent_coefficient]
+    rfl
+  have hC : C = minimumScore n r := leastConstantTerm_eq n r
+  refine ⟨?_,?_,?_⟩
+  · intro a ha
+    obtain ⟨b,hb⟩ := choose_box ha hr
+    obtain ⟨hp₁,hp₂,hn₁,hn₂⟩ := bounds ha hr
+    have hμ : μ a = evenMoment (f b) r := mean_eq hb
+    have hN : N a = momentNorm (f b) r := norm_eq hb
+    refine ⟨?_,hp₁,hp₂,hn₁,hn₂,b,?_,hb,?_,?_,?_,?_,?_⟩
+    · rw [hμ]; exact mean_limit hb
+    · intro i
+      have hh : 0 < H := by unfold H; positivity
+      have hi : (b i).val < H-1+1 := (b i).isLt
+      unfold f
+      omega
+    · rw [hW, ← moment_eq_score]
+      exact mean_limit hb
+    · exact hμ.trans (mean_eq (self_agree r (f b))).symm
+    · rw [hμ, hW, moment_eq_score]
+    · exact hN.trans (norm_eq (self_agree r (f b))).symm
+    · rw [hN, hW, scaled hr]
+  · intro b
+    rw [hW]
+    constructor
+    · rw [← moment_eq_score]
+      exact mean_limit (self_agree r b)
+    · exact (norm_eq (self_agree r b)).trans (scaled hr b)
+  · rw [hC, ← L_eq_integer_formula n r hr]
+    exact least hr
+
+end
 
 end

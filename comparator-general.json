@@ -11,6 +11,10 @@
     "SinSum.moment_classification",
     "SinSum.descent_alternative",
     "SinSum.hyperplane_recurrence",
+    "SinSum.finite_fourier_mean",
+    "SinSum.real_moment_norms",
+    "SinSum.matrix_cut_path",
+    "SinSum.classification_order_correct",
     "SinSum.axisCertificate_exists",
     "SinSum.torsion_avoidance_correct",
     "SinSum.torsion_catalogue_correct",
@@ -25,6 +29,8 @@
     "SinSum.solver_search_correct"
   ],
   "definition_names": [
+    "SinSum.classification_pass",
+    "SinSum.classification_order",
     "SinSum.torsion_avoidance",
     "SinSum.torsion_catalogue",
     "SinSum.matrix_peak_data",

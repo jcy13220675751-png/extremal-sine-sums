@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Extremal Sine Sums with Positive Frequencies"
+  description: >-
+    Fix a positive integer n. For each tuple of n strictly positive real
+    frequencies, take the supremum over the real line of the sum of the
+    corresponding sines. Repeated frequencies are allowed. A positive
+    integer tuple attains the least possible supremum. This minimum is
+    the unique real root of a nonzero rational polynomial in a rational
+    closed interval, and lies in the interior. The positive real
+    minimizers are exactly the points in the positive orthant satisfying
+    one of finitely many homogeneous integer linear systems. At every
+    positive order r, a finite search over Laurent coefficients gives
+    lower and upper bounds with ratio (2r+1)^(n/(2r)). Both bounds
+    converge to the minimum.
+  authors: ["Jia Chiyue"]
+  responsible_maintainers: ["Jia Chiyue"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CA", "math.NT"]
+  msc2020: ["42A05", "11J13", "68V20"]
+
+sources:
+  - title: "Extremal Sine Sums with Positive Frequencies"
+    authors: ["Jia Chiyue"]
+    type: paper
+    relationship: formalizes
+    author_endorsement: participated
+    id: "Jia Chiyue, Extremal Sine Sums with Positive Frequencies, English manuscript, 12 pages. TeX SHA-256 667e59969183f344a261b19234792cd5a7cf01226ea04fe86d04d73bdb08f6d0"
+    location: "Theorem 1.1, items (1)–(3), and Theorem 1.2, equation (1.6)"
+    note: >-
+      The manuscript and its Lean formalization grew out of the same
+      project. The digest identifies the author's English manuscript.
+      No public manuscript identifier was available when this record
+      was prepared. The two statements appear in full in Challenge.lean.
+  - title: "Sur les sommes de sinus"
+    authors: ["J. Bourgain"]
+    type: paper
+    relationship: background
+    id: "Publications Mathématiques d'Orsay 83-01 (1983), Exposé III, pp. 1–9"
+    note: "The classical problem for distinct positive integer frequencies."
+  - title: "Estimates of maxima of sine sums"
+    authors: ["S. V. Konyagin"]
+    type: paper
+    relationship: background
+    id: "East Journal on Approximations 3 (1997), no. 1, pp. 63–70"
+    note: "Bounds for the classical sine-sum problem."
+  - title: "Power Improvements: Maxima of Sine Sums, the Circle and Divisor Problems, and Point-to-Point Geodesic Counting on Translation Surfaces"
+    authors: ["X. Hu"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2612.02554v2"
+    location: "Part I"
+    note: "Asymptotic estimates for distinct integer frequencies."
+  - title: "Finite unions of closed subgroups of the n-dimensional torus"
+    authors: ["J. Lawrence"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.6028/NIST.IR.88-3777"
+    note: "A finiteness principle related to the proof of the rational sublevel theorem."
+
+related_formalizations:
+  - id: "https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81"
+    relationship: builds-on
+    note: >-
+      This branch contains the proof development for two results valid
+      in every positive dimension, ported from this project's larger
+      Lean 4.24.0 development. The comparison uses the proofs in this
+      branch and has no dependency on the earlier checkout. The earlier
+      version also contains the executable exact solver, depth results
+      and separate proofs for one through four frequencies.
+
+status:
+  scope: >-
+    The two compared statements cover integer attainment, an isolated
+    algebraic minimum, all positive real equality cases as a finite
+    union of solution sets, and the finite Laurent coefficient formula
+    with its error bound and limit. The first proof uses the existence
+    of an order at which the moment classification has stabilized.
+    No effective choice of that order is asserted. Comparison excludes
+    the exact solver, running time, recursion depth, special cases,
+    independent Python computations and the manuscript's prose.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "SinSum.exact_minimum"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+    - declaration: "SinSum.moment_enclosure"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        OpenAI Codex developed the mathematical arguments, wrote the
+        Lean proofs using Mathlib, drafted the manuscript and wrote
+        separate Python verification scripts. It also ported the proofs
+        and prepared the statements for comparison.
+      prompting_notes: >-
+        Jia Chiyue posed the problem of finding the minimum and every
+        minimizing tuple for arbitrary positive n, and requested
+        mathematical proofs and a Lean formalization.
+  notes: >-
+    Jia Chiyue directed the project. The agent generated the proof code
+    and the mathematical exposition. Model revisions and aggregate costs
+    were not recorded for the entire development.
+
+fidelity:
+  divergences: >-
+    The first statement takes the existential content of the three
+    outputs in Theorem 1.1. It does not assert an algorithm or an
+    individual positive integer witness for each system. The second
+    statement selects the enclosure and convergence in Theorem 1.2.
+    The proof of the first statement also uses the library's uniform
+    stabilization of the candidate sets. The dimension is positive
+    throughout, and the enclosure applies at positive orders.
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: >-
+    No independent human review is documented. The axiom audit of the
+    earlier Lean 4.24.0 development applies only to that revision.
+    The two proofs here can be checked directly at the selected commit
+    using its pinned toolchain and Mathlib. Novelty is unknown.
+
+alignment:
+  namespace: "SinSum"
+  statements:
+    - source: "Theorem 1.1, items (1)–(3)"
+      lean: "SinSum.exact_minimum"
+      module: "Solution"
+      status: "selected for comparison"
+      note: >-
+        SinSum.integer_optimizer_exists gives integer attainment.
+        Shrinking the open interval from SinSum.M_isolated gives
+        uniqueness on the closed interval. SinSum.Moments.candidates_eventually_exact
+        supplies one finite family valid for all positive real tuples.
+    - source: "Theorem 1.2, equation (1.6)"
+      lean: "SinSum.moment_enclosure"
+      module: "Solution"
+      status: "selected for comparison"
+      note: >-
+        SinSum.Moments.laurent_formula gives convergence.
+        SinSum.Moments.sharp_enclosure and the constant coefficient
+        identities give the two inequalities for each positive order.
+
+acknowledgements: "The project uses Lean 4 and Mathlib. OpenAI Codex contributed the mathematics, code and manuscript as described above."

@@ -2,7 +2,7 @@
 
 **Jia Chiyue**
 
-We prove two separate results about the maximizers of a sine sum on a torus. If the squarefree Laurent equation of the maximizing level has a smooth unit zero, an algorithm computes integer normals of finitely many proper hyperplanes. Each admissible integer direction outside their union attains the full torus maximum. If all maximizing points are singular and one admissible integer circle misses every torsion point of the level, an admissible integer circle has strictly smaller peak. We also give an algorithm for the positive excursions of arbitrary real trigonometric polynomials with algebraic Fourier coefficients. The two programs operate on finite rational data. The comparison states the geometric hypotheses and conclusions separately.
+We prove two separate results about the maximizers of a sine sum on a torus. If the squarefree Laurent equation of the maximizing level has a smooth unit zero, an algorithm computes integer normals of finitely many proper hyperplanes. Each admissible integer direction outside their union attains the full torus maximum. If all maximizing points are singular and one admissible integer circle misses every torsion point of the level, an admissible integer circle has strictly smaller peak. Let g be a real trigonometric polynomial with algebraic Fourier coefficients that takes a strictly positive value somewhere on the torus. From its exact coefficient data, a second algorithm computes finitely many proper rational hyperplanes. Every real direction v outside their union satisfies g(tv) > 0 for some real t. The two programs operate on finite rational data. The comparison states the geometric hypotheses and conclusions separately.
 
 [Statements](Challenge.lean) · [Proofs](Solution.lean) · [Comparison manifest](comparator-geometry.json) · [Provenance](formalization.yaml)
 
@@ -13,7 +13,7 @@ Each declaration in this table is in the namespace **SinSum** and has its own en
 | Manuscript | Declaration | What the statement guarantees |
 | --- | --- | --- |
 | Lemma 2.1, data representation | `algebraic_fourier_encoding` | Every real trigonometric polynomial with algebraic Fourier coefficients has exact rational data in a common power basis. |
-| Lemma 2.1, effectiveness | `algebraic_fourier_rows_correct` | The computed rows are nonzero. Every real direction off their kernels reaches a positive value. |
+| Lemma 2.1, effectiveness | `algebraic_fourier_rows_correct` | If the polynomial takes a positive value somewhere on the torus, the computed rows are nonzero and every real direction off their kernels reaches a positive value. |
 | Section 4, admissibility | `admissible_max_positive` | A positive integer direction forces a positive ambient maximum. |
 | Section 4, reduction | `reduced_level_exists` | Every positive level has a squarefree Laurent equation. |
 | Section 4, algebraicity | `algebraic_reduced_level` | For every positive algebraic level the squarefree part can be chosen with algebraic coefficients. |
@@ -28,7 +28,7 @@ Each declaration in this table is in the namespace **SinSum** and has its own en
 
 ## Algorithms and scope
 
-The two program definitions are supplied by the solution. The first must produce nonzero rows forcing a positive value for every real direction outside the kernels. The second must produce nonzero rows forcing the maximizing level for every such real direction and the prescribed peak for every admissible integer direction outside the kernels. The existence of suitable encodings is part of the comparison.
+The two program definitions are supplied by the solution. The Fourier algorithm assumes that the polynomial takes a strictly positive value somewhere on the torus. Under this assumption it produces nonzero integer rows such that every real direction outside their kernels reaches a strictly positive value. The smooth-case algorithm takes an exact code for the algebraic squarefree part and assumes a smooth unit zero. It produces nonzero rows forcing the maximizing level for every real direction outside their kernels and the prescribed peak for every admissible integer direction outside their kernels. The existence of suitable encodings is part of the comparison.
 
 The smooth program takes the squarefree factor in finite coefficient form, as in Lemma 4.1. It computes the normalizing phase, shift, power orders and exceptional rows. It requires no coordinates of a smooth point. The existence of a squarefree part with algebraic coefficients and its encoding are proved separately. The comparison does not claim an executable factorization of an arbitrary Laurent polynomial. The singular argument uses algebraic independence and elimination to obtain a finite two-dimensional slice. It proves the stated implication directly without the manuscript's dimension-by-dimension construction of subtori. The circle parameter is in turns. The equivalence of the torsion conventions is proved explicitly.
 

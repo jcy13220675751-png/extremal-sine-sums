@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SinSum.first_four_cases",
+    "SinSum.critical_point_values",
+    "SinSum.isolating_polynomials",
+    "SinSum.paper_solver_correct",
+    "SinSum.paper_solver_counts",
+    "SinSum.two_frequency_first_pass"
+  ],
+  "definition_names": [
+    "SinSum.paper_solver"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

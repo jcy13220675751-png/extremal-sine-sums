@@ -2,19 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "Extremal Sine Sums with Positive Frequencies"
-  description: >-
-    Fix a positive integer n. For each tuple of n strictly positive real
-    frequencies, take the supremum over the real line of the sum of the
-    corresponding sines. Repeated frequencies are allowed. A positive
-    integer tuple attains the least possible supremum. This minimum is
-    the unique real root of a nonzero rational polynomial in a rational
-    closed interval, and lies in the interior. The positive real
-    minimizers are exactly the points in the positive orthant satisfying
-    one of finitely many homogeneous integer linear systems. At every
-    positive order r, a finite search over Laurent coefficients gives
-    lower and upper bounds with ratio (2r+1)^(n/(2r)). Both bounds
-    converge to the minimum.
+  name: "Extremal Sine Sums: The First Four Minima and the Two-Frequency Stopping Order"
+  description: "For sums of one through four sines with arbitrary positive real frequencies, the unique minimizing shapes up to permutation and positive scaling are (1), (1,3), (1,3,7) and (1,3,7,17). The thresholds 2 and 12/5 already characterize the last two shapes. The comparison includes exact algebraic specifications of the winning values, the number of equation systems returned by the low-dimensional solver, and a separate theorem that the general two-frequency moment test first passes at order 33."
   authors: ["Jia Chiyue"]
   responsible_maintainers: ["Jia Chiyue"]
   license: "Apache-2.0"
@@ -30,12 +19,8 @@ sources:
     relationship: formalizes
     author_endorsement: participated
     id: "Jia Chiyue, Extremal Sine Sums with Positive Frequencies, English manuscript, 12 pages. TeX SHA-256 667e59969183f344a261b19234792cd5a7cf01226ea04fe86d04d73bdb08f6d0"
-    location: "Theorem 1.1, items (1)–(3), and Theorem 1.2, equation (1.6)"
-    note: >-
-      The manuscript and its Lean formalization grew out of the same
-      project. The digest identifies the author's English manuscript.
-      No public manuscript identifier was available when this record
-      was prepared. The two statements appear in full in Challenge.lean.
+    location: "Section 1, table of minima, Section 6 and the example and solver in Section 7"
+    note: "The digest identifies the English manuscript by Jia Chiyue. The manuscript and formalization were developed together."
   - title: "Sur les sommes de sinus"
     authors: ["J. Bourgain"]
     type: paper
@@ -65,34 +50,35 @@ sources:
 related_formalizations:
   - id: "https://github.com/jcy13220675751-png/extremal-sine-sums/tree/3510b027ba9328b28bfe50987cc2a3c6f1e22b81"
     relationship: builds-on
-    note: >-
-      This branch contains the proof development for two results valid
-      in every positive dimension, ported from this project's larger
-      Lean 4.24.0 development. The comparison uses the proofs in this
-      branch and has no dependency on the earlier checkout. The earlier
-      version also contains the executable exact solver, depth results
-      and separate proofs for one through four frequencies.
+    note: "This development ports proofs from the same project's Lean 4.24.0 source and adds comparison targets in Lean 4.37.1. All required project sources are included in this revision."
+  - id: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000123&version=1"
+    relationship: builds-on
+    note: "The original registry entry selects integer attainment, existential algebraic and linear data, and moment enclosures with convergence. This companion entry selects further results and uses shared proofs."
 
 status:
-  scope: >-
-    The two compared statements cover integer attainment, an isolated
-    algebraic minimum, all positive real equality cases as a finite
-    union of solution sets, and the finite Laurent coefficient formula
-    with its error bound and limit. The first proof uses the existence
-    of an order at which the moment classification has stabilized.
-    No effective choice of that order is asserted. Comparison excludes
-    the exact solver, running time, recursion depth, special cases,
-    independent Python computations and the manuscript's prose.
+  scope: "Real-frequency sublevels and minimizers, exact values and isolation, correctness and output lengths of the solver with special cases, and the two-frequency moment example. The underlying development and computations are included as Lean source."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
   main_results:
-    - declaration: "SinSum.exact_minimum"
+    - declaration: "SinSum.first_four_cases"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
-    - declaration: "SinSum.moment_enclosure"
+      comparator_config: "comparator-cases.json"
+    - declaration: "SinSum.critical_point_values"
       file: "Solution.lean"
-      comparator_config: "comparator.json"
+      comparator_config: "comparator-cases.json"
+    - declaration: "SinSum.isolating_polynomials"
+      file: "Solution.lean"
+      comparator_config: "comparator-cases.json"
+    - declaration: "SinSum.paper_solver_correct"
+      file: "Solution.lean"
+      comparator_config: "comparator-cases.json"
+    - declaration: "SinSum.paper_solver_counts"
+      file: "Solution.lean"
+      comparator_config: "comparator-cases.json"
+    - declaration: "SinSum.two_frequency_first_pass"
+      file: "Solution.lean"
+      comparator_config: "comparator-cases.json"
 
 automation:
   methods:
@@ -113,43 +99,45 @@ automation:
     were not recorded for the entire development.
 
 fidelity:
-  divergences: >-
-    The first statement takes the existential content of the three
-    outputs in Theorem 1.1. It does not assert an algorithm or an
-    individual positive integer witness for each system. The second
-    statement selects the enclosure and convergence in Theorem 1.2.
-    The proof of the first statement also uses the library's uniform
-    stabilization of the candidate sets. The dimension is positive
-    throughout, and the enclosure applies at positive orders.
+  divergences: "The finite case checks use Lean proofs and kernel reduction. The dyadic estimates use a degree-35 Taylor certificate. The intermediate enumeration counts and degree-nine construction in the manuscript are not separate targets. They verify the mathematical outcomes independently of the ancillary Python scripts. The cardinalities refer to the systems returned by this solver. The stopping order concerns the general moment filter, while the explicit two-frequency branch uses its proved answer directly. Performance and the compiled binary are outside the comparison. The solver definition is supplied in the solution. Its output is constrained by the original real infimum, isolation at the actual extremal value, the equality classification in both directions, and the lengths of the explicitly computed lists for the first four dimensions."
 
 review:
   status: "unchecked"
   reviewers: []
-  notes: >-
-    No independent human review is documented. The axiom audit of the
-    earlier Lean 4.24.0 development applies only to that revision.
-    The two proofs here can be checked directly at the selected commit
-    using its pinned toolchain and Mathlib. Novelty is unknown.
+  notes: "No independent human review is documented. Local checking uses the pinned toolchain. Novelty is unknown."
 
 alignment:
   namespace: "SinSum"
   statements:
-    - source: "Theorem 1.1, items (1)–(3)"
-      lean: "SinSum.exact_minimum"
+    - source: "Section 1, table and Theorem 6.1"
+      lean: "SinSum.first_four_cases"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.integer_optimizer_exists gives integer attainment.
-        Shrinking the open interval from SinSum.M_isolated gives
-        uniqueness on the closed interval. SinSum.Moments.candidates_eventually_exact
-        supplies one finite family valid for all positive real tuples.
-    - source: "Theorem 1.2, equation (1.6)"
-      lean: "SinSum.moment_enclosure"
+      note: "All four minima, equality cases and both stated three- and four-frequency sublevels."
+    - source: "Section 6, winning values"
+      lean: "SinSum.critical_point_values"
       module: "Solution"
       status: "selected for comparison"
-      note: >-
-        SinSum.Moments.laurent_formula gives convergence.
-        SinSum.Moments.sharp_enclosure and the constant coefficient
-        identities give the two inequalities for each positive order.
+      note: "The two winning critical points are uniquely isolated and give the exact peaks."
+    - source: "Section 6, elimination"
+      lean: "SinSum.isolating_polynomials"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "Explicit polynomials of degrees six and sixteen isolate the two minima in intervals of length ten to the minus twelve."
+    - source: "Section 7, complete solver"
+      lean: "SinSum.paper_solver_correct"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The original solver with explicit low-dimensional branches satisfies the full output specification."
+    - source: "Section 7, output sizes"
+      lean: "SinSum.paper_solver_counts"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The code returns one, two, six and twenty-four systems in the first four dimensions."
+    - source: "Section 7, example"
+      lean: "SinSum.two_frequency_first_pass"
+      module: "Solution"
+      status: "selected for comparison"
+      note: "The first passing order of the two-frequency upper test is 33. The proof includes the order-two calculation and all earlier obstructions."
 
-acknowledgements: "The project uses Lean 4 and Mathlib. OpenAI Codex contributed the mathematics, code and manuscript as described above."
+acknowledgements: "Lean and Mathlib provide the proof infrastructure. OpenAI Codex contributed the mathematics, Lean code, and exposition as described above."

@@ -2,7 +2,7 @@
 
 **Jia Chiyue**
 
-For sums of one through four sines with arbitrary positive real frequencies, the unique minimizing shapes up to permutation and positive scaling are (1), (1,3), (1,3,7) and (1,3,7,17). The thresholds 2 and 12/5 already characterize the last two shapes. The comparison includes exact algebraic specifications of the winning values, the number of equation systems returned by the low-dimensional solver, and a separate theorem that the general two-frequency moment test first passes at order 33.
+For every positive integer n, our solver returns a positive integer tuple attaining the infimum of the peak over all positive real frequency tuples of length n. It also returns a nonzero rational polynomial and a rational interval isolating that minimum, together with finitely many homogeneous integer linear systems characterizing all positive real minimizers. For n from one to four the unique minimizing shapes up to permutation and positive scaling are (1), (1,3), (1,3,7) and (1,3,7,17). The solver returns 1, 2, 6 and 24 systems, respectively. We specify the four minima algebraically. Peak bounds of 2 and 12/5 characterize the minimizing shapes in dimensions three and four, respectively. The general moment test for two frequencies first passes at order 33.
 
 [Statements](Challenge.lean) · [Proofs](Solution.lean) · [Comparison manifest](comparator-cases.json) · [Provenance](formalization.yaml)
 
